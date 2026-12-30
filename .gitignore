@@ -34,3 +34,4 @@ Thumbs.db
 !/docs/games/*/*/*.jpeg
 !/docs/games/*/*/*.mp3
 /宝贝欢乐岛-存档*.json
+/dist/

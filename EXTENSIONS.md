@@ -11,7 +11,7 @@
 
 当前 GitHub Pages 的清单在 [docs/games/catalog.json](docs/games/catalog.json)。把以下示例中的游戏包放入 `docs/games/count-apples/1.0.0/` 即可按上述流程发布。清单和游戏文件更新时无需重建大厅，推送到主分支仍会触发 Pages 发布。当前线上清单是空的，示例仅用于说明。
 
-以后分开托管时，在大厅源码 `index.html` 的 `island-catalog` 配置中填入自有资源库的固定 HTTPS 清单地址，重新打包大厅一次。资源库需允许大厅来源跨域读取清单、游戏页面、封面和音频，返回正确的内容类型，不要跳转。不要在公开地址里放登录信息、密钥或临时下载链接。此后可只发布资源库。
+腾讯云 Makers 的[大厅](https://play.zjxlink.cn/)从本仓库的 `main` 构建。运行 `node build-makers.mjs` 后仅发布 `dist`，不会改动 GitHub Pages 或离线版。腾讯云的扩展游戏请单独推送到[游戏资源库](https://github.com/geekforgeai/baobei-huanle-dao-games)的 `main` 分支。清单位于 `public/catalog.json`，游戏入口为 `public/<游戏 ID>/<版本>/index.html`。资源库发布后重新打开大厅即可。请勿在文件中存放密钥、个人资料或临时下载链接。
 
 ## 清单示例
 
