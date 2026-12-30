@@ -1,0 +1,194 @@
+/* Playmat and two rows of toys. On a narrow screen the two rows face each other. */
+.friends {
+  --u:min(.91cqh,calc(92cqw / var(--pairs) / 42),10px);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  width:min(95cqw,calc((var(--pairs) * 38 + 63) * var(--u)));
+  height:calc(97 * var(--u));
+  font-size:var(--u);
+  line-height:1;
+  touch-action:none;
+  -webkit-touch-callout:none;
+  isolation:isolate;
+}
+.friends::before,.friends::after {
+  content:"";
+  position:absolute;
+  inset:-2em -1.6em;
+  border-radius:7em;
+  z-index:-1;
+  background:radial-gradient(ellipse at 50% 30%,#fffef9 0%,#fff9dc 70%,#ffedb4);
+  box-shadow:inset 0 .65em .5em #fff,inset 0 -.65em .5em #ffd475,
+    0 1em #f1ab43,0 1.6em #ba7125,0 2.5em 3em #5d4b2266;
+}
+.friends::after {
+  inset:.05em .45em;
+  background:none;
+  box-shadow:none;
+  border-radius:5em;
+  border:.5em dashed #f7c56d;
+}
+.friend-zoo,.friend-box {
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  width:100%;
+}
+.friend-zoo { margin-top:3em }
+.friend-box { margin-bottom:6em }
+.friend-animal,.friend-block {
+  position:relative;
+  display:block;
+  width:35em;
+  height:42em;
+  border-radius:40%;
+  touch-action:none;
+}
+.friend-block {
+  width:27em;
+  height:27em;
+  border-radius:6em;
+}
+.friends button:active:not(:disabled) { transform:none }
+.friends button:disabled { cursor:default; opacity:1 }
+.friends button>* { pointer-events:none }
+.friend-toy {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  position:absolute;
+  inset:0;
+  transform-origin:center;
+  transition:transform .2s;
+}
+.friend-face {
+  width:31.5em;
+  height:31.5em;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:inset 0 0 0 .9em #59cbff,inset 0 0 0 1.45em #cef4ff,
+    0 1.2em #308bd0,0 2em 2.5em #2a668331;
+}
+.friend-face canvas {
+  width:85%;
+  height:auto;
+  margin-top:-1em;
+  border-radius:38%;
+}
+.friend-cube {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:5em;
+  color:white;
+  text-shadow:0 .04em .03em #fff;
+  background:radial-gradient(ellipse 90% 64% at 43% 8%,#ffed77,transparent),
+    linear-gradient(145deg,#ffcd27 30%,#ff9921 85%);
+  box-shadow:inset 0 1em .54em #fff5a9,inset .72em 0 .72em #fff18a,
+    inset -.76em -.85em .95em #e06a1e88,0 1.55em #d86b18,0 2.4em 1.77em #7b371943;
+}
+.friend-cube b {
+  font:900 17.4em/1 "Arial Rounded MT Bold",Arial,sans-serif;
+  transform:translateY(-.03em);
+  color:#fffefa;
+  text-shadow:0 .05em .01em #cb6618,0 .09em .08em #94410c66;
+}
+.friends [data-letter="p"] b { transform:translateY(-.17em) }
+.friends [data-letter="n"] b,.friends [data-letter="m"] b { transform:translateY(-.11em) }
+.friend-animal .friend-cube {
+  inset:auto auto 0;
+  width:25em;
+  height:16em;
+  border-radius:4em;
+  background:radial-gradient(ellipse 100% 80% at 50% 4%,#6edfff,transparent),
+    linear-gradient(150deg,#32bfff,#1479e5);
+  box-shadow:inset 0 .67em .47em #b6f7ff,inset .58em 0 .51em #65daff,
+    inset -.52em -.78em .6em #064fa740,0 1.23em #1654a9,0 2.15em 1.81em #1e568d57;
+}
+.friend-animal .friend-cube b {
+  font-size:13.9em;
+  text-shadow:0 .05em .01em #1365af,0 .09em .08em #09397866;
+}
+.friend-animal .friend-cube::before,.friend-animal .friend-cube::after {
+  content:"";position:absolute;
+  width:4.85em;height:3.75em;
+  top:-1.05em;left:.66em;
+  transform:rotate(14deg);
+  border-radius:2.3em;
+  background:linear-gradient(#fff,#fff6dc);
+  box-shadow:inset -.3em -.43em .6em #e6b58a9e,0 .55em .5em #09254d54;
+}
+.friend-animal .friend-cube::after { left:auto;right:.66em;transform:rotate(-14deg) }
+.friend-port {
+  position:absolute;left:calc(50% - 2em);bottom:-3.2em;
+  width:4em;height:4em;border-radius:100%;
+  background:var(--cord,#58b7f3);
+  box-shadow:0 0 0 .62em white,0 .8em 1em #a86b3e44,inset 0 .7em .65em #1a446245;
+}
+.friend-block .friend-port { bottom:auto;top:-2em;background:var(--cord,#ffb236) }
+.friend-cords {
+  position:absolute;inset:0;
+  pointer-events:none;
+  stroke-linecap:round;
+  fill:none;
+  filter:drop-shadow(0 .38em .24em #6c501d55);
+}
+.friends .friend-tick {
+  display:none;
+  position:absolute;
+  right:.2em;top:.6em;
+  width:8.5em;height:8.5em;
+  background:linear-gradient(#54df9b,#0eb476);
+  border-radius:50%;
+  box-shadow:0 0 0 .7em white,0 1em 1em #10513c42,inset 0 .52em .48em #b8ffcf;
+}
+.friend-block .friend-tick { top:-2em;right:-2em }
+.friends :disabled .friend-tick { display:block }
+.friends :disabled .friend-toy { animation:friend-join .45s ease }
+.friends [aria-pressed=true] .friend-toy { transform:scale(1.065) }
+.friends [aria-pressed=true] .friend-cube,.friends .is-hint .friend-cube {
+  outline:1em solid #ff5d33;outline-offset:.6em;
+  filter:drop-shadow(0 0 1.25em #ffa800);
+}
+.friends [aria-pressed=true] .friend-port { background:#f95322 }
+.friends .is-hint .friend-toy { animation:friend-light .6s ease-in-out infinite alternate }
+.friends .try-other .friend-toy { animation:friend-no .34s ease }
+.friends .try-other .friend-cube { outline:.85em solid #f15744 }
+@container (max-aspect-ratio:1/1) {
+  .friends {
+    --u:min(.86cqw,.704cqh,calc(92cqh / var(--pairs) / 47),9.5px);
+    flex-direction:row;
+    width:min(94cqw,calc(128 * var(--u)));
+    height:min(92cqh,calc((var(--pairs) * 39 + 55) * var(--u)));
+  }
+  .friend-zoo,.friend-box {
+    height:100%;
+    width:auto;
+    margin:0;
+    flex-direction:column;
+  }
+  .friend-zoo { margin-left:6em }
+  .friend-box { margin-right:9em }
+  .friend-port { left:auto;right:0;bottom:6em }
+  .friend-block .friend-port { top:calc(50% - 2em);left:-2.55em;right:auto }
+}
+@keyframes friend-join {
+  40% { transform:scale(1.12) }
+  80% { transform:scale(.97) }
+}
+@keyframes friend-light {
+  from { transform:scale(1.01) }
+  to { transform:scale(1.075) }
+}
+@keyframes friend-no {
+  25% { transform:rotate(-5deg) }
+  65% { transform:rotate(5deg) }
+}

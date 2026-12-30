@@ -1,0 +1,121 @@
+/* A compact drum kit on a low wooden bandstand. The controls stay in reach above the pads. */
+.drums-stage{
+  width:min(98cqw,184cqh);height:min(96cqh,56cqw);position:relative;
+  font-size:clamp(14px,min(2.5cqw,4.7cqh),36px);color:#154468;isolation:isolate
+}
+.drums-stage button{border-radius:6em;display:flex;justify-content:center;align-items:center;gap:.22em}
+.drums-mode,.drums-beats,.drums-listen{
+  position:absolute;top:2%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(#fff,#fff1c8);border-radius:6em;white-space:nowrap;
+  box-shadow:inset 0 0 0 .13em #fff,0 .17em #d89957,0 .35em .52em #4f573d3b
+}
+.drums-mode{left:1%;padding:.28em;font-size:.91em}
+.drums-mode button{height:max(36px,2.34em);padding:0 .55em}
+.drums-mode button[aria-pressed=true]{
+  color:#83420d;background:linear-gradient(#ffe882,#ffbd2a);
+  box-shadow:inset 0 .1em #fff5a8,0 .12em #e88925
+}
+.drums-mode svg{height:1.06em;fill:currentColor}
+.drums-beats{top:0;left:54%;transform:translateX(-50%);padding:.33em .56em;gap:.36em}
+.drums-beat{
+  width:2.22em;height:2.22em;border-radius:50%;display:grid;place-items:center;position:relative;
+  font-weight:900;background:#f4dab2;color:#945725;
+  box-shadow:inset 0 .11em .1em #a5541d54,0 .08em #fff
+}
+.drums-beat.is-next{outline:.14em solid #147cd4;background:#fff7cc;color:#155f9b}
+.drums-beat[data-drum]{background:#fffdf6}
+.drums-beat svg{width:74%;height:74%;filter:drop-shadow(0 .06em .01em #a741244d)}
+.drums-beat.is-right:after{
+  content:'';position:absolute;bottom:-.1em;right:0;width:.43em;height:.24em;
+  transform:rotate(-45deg);border:solid #009a66;border-width:0 0 .16em .16em;
+  filter:drop-shadow(0 .08em white)
+}
+.drums-listen{
+  top:1.5%;right:1%;min-width:6.2em;padding:0 .7em;height:max(44px,2.66em);font-size:1.08em;
+  color:white;background:linear-gradient(#6ce97b,#0fb765 77%,#10a55f);text-shadow:0 .08em #087c46;
+  box-shadow:inset 0 0 0 .13em white,0 .17em #0d8151,0 .32em .5em #1b623c40
+}
+.drums-listen svg{font-size:1.24em;filter:drop-shadow(0 .07em #0a8955)}
+.drums-listen[aria-disabled=true]{background:linear-gradient(#60e2ff,#048ae3);box-shadow:inset 0 0 0 .13em white,0 .17em #1d68af;text-shadow:0 .08em #1268a2}
+.drums-listen[aria-disabled=true] svg{display:none}
+.drums-stage [aria-disabled=true]{cursor:default}
+.drums-deck{
+  position:absolute;bottom:6%;left:0;width:100%;height:36%;border-radius:48%;
+  background:repeating-linear-gradient(#fff8c088 0 .1em,#fff1b100 .13em 1.27em,#de883c80 1.27em 1.35em),
+    radial-gradient(ellipse at 45% 37%,#ffeda5,#ffc570 65%,#fa9940);
+  box-shadow:inset 0 0 0 .19em #ffe793,0 .16em #e28a35,0 .54em #ffbe52,0 .7em #cc7225,0 .8em #a45d24,0 1.1em .56em #5c38044a
+}
+.drums-stage .drum-pad{
+  position:absolute;left:1%;bottom:14%;width:32%;border-radius:35%;
+  overflow:visible;transition:none
+}
+.drums-stage .drum-pad[data-drum="1"]{left:34.5%;width:31%;bottom:20%}
+.drums-stage .drum-pad[data-drum="2"]{left:67.5%;width:30.5%;bottom:14%}
+.drum-pad>svg{width:100%;height:auto;display:block;overflow:visible}
+.drums-stage .drum-pad:active{transform:none}
+.drum-stock{transform-origin:263px 12px}
+.drum-shell{transform-origin:140px 282px}
+.drum-glow,.drum-burst,.drum-smile{opacity:0}
+.drum-pad:is(.is-lit,.is-hint) .drum-shell{filter:drop-shadow(0 0 .17em #fff) drop-shadow(0 0 .4em #fffc46)}
+.drum-pad:is(.is-lit,.is-hint) .drum-glow{opacity:1}
+.drum-pad:is(.is-lit,.is-hint) .drum-burst{opacity:1}
+.drum-pad:is(.is-lit,.is-hint) .drum-skin{fill:#ffff84}
+.drum-pad:is(.is-lit,.is-tapped) .drum-eye{opacity:0}
+.drum-pad:is(.is-lit,.is-tapped) .drum-smile{opacity:1}
+.drum-pad:is(.is-lit,.is-tapped) .drum-stock{animation:drum-strike .29s ease-out}
+.drum-pad:is(.is-lit,.is-tapped) .drum-shell{animation:drum-bounce .34s ease-out}
+.drum-pad.is-lit .drum-burst{animation:drum-sparkle .32s ease-out}
+.drum-pad.is-hint .drum-burst{animation:drum-guide .84s ease-in-out infinite alternate}
+@keyframes drum-strike{0%{transform:rotate(5deg)}25%{transform:rotate(-30deg)}70%{transform:rotate(4deg)}}
+@keyframes drum-bounce{20%{transform:none}35%{transform:scale(1.04,.92)}70%{transform:scale(.97,1.04)}}
+@keyframes drum-sparkle{0%,18%{opacity:0;transform:translateY(26px)}80%{transform:translateY(-6px)}}
+@keyframes drum-guide{to{transform:translateY(-12px)}}
+@container (aspect-ratio < 3/2){
+  .drums-stage{height:min(97cqh,78cqw);font-size:clamp(14px,min(3.3cqw,4.1cqh),36px)}
+  .drums-mode{left:4%;top:0}
+  .drums-listen{right:4%;top:0}
+  .drums-beats{left:50%;top:15%}
+  .drums-stage .drum-pad,.drums-stage .drum-pad[data-drum="2"]{bottom:11%}
+  .drums-stage .drum-pad[data-drum="1"]{bottom:16%}
+  .drums-deck{height:28%}
+}
+@container (aspect-ratio < 1/1){
+  .drums-stage{width:min(98cqw,83cqh);height:min(96cqh,131cqw);font-size:clamp(14px,min(4.04cqw,3.45cqh),36px)}
+  .drums-mode{left:1%}
+  .drums-listen{right:1%}
+  .drums-beats{font-size:1.16em;top:13%}
+  .drums-stage .drum-pad{width:40%;left:5%;bottom:36%}
+  .drums-stage .drum-pad[data-drum="2"]{left:55%;width:40%;bottom:36%}
+  .drums-stage .drum-pad[data-drum="1"]{left:29%;width:42%;bottom:6%;z-index:1}
+  .drums-deck{height:51%;bottom:4%}
+}
+@container (height < 280px){
+  .drums-stage{width:min(98cqw,max(450px,209cqh))}
+  .drums-mode{font-size:.92em;top:0}
+  .drums-beats{font-size:.94em;left:55%;top:0}
+  .drums-listen{font-size:1em;top:0}
+  .drums-stage .drum-pad{width:min(30%,54cqh);left:5%;bottom:12%}
+  .drums-stage .drum-pad[data-drum="1"]{width:min(29%,52cqh);left:calc(50% - min(14.5%,26cqh));bottom:17%}
+  .drums-stage .drum-pad[data-drum="2"]{width:min(29%,52cqh);left:auto;right:5%;bottom:12%}
+}
+@container (width < 460px) and (height < 280px){
+  .drums-mode svg{display:none}
+  .drums-mode button{padding:0 .25em}
+  .drums-mode{left:1%}
+  .drums-beats{font-size:.82em;left:53%;gap:.18em;padding:.35em}
+  .drums-beat{width:2em;height:2em}
+  .drums-listen{font-size:.9em;right:1%}
+}
+@container (280px <= height < 420px) and (aspect-ratio < 3/2){
+  .drums-beats{font-size:.86em;top:51px}
+  .drums-mode{left:1%}
+  .drums-listen{right:1%}
+}
+@container (width < 460px) and (aspect-ratio >= 3/2) and (height >= 280px){
+  .drums-mode svg{display:none}
+  .drums-beats{font-size:.86em;left:53%}
+  .drums-listen{font-size:.9em}
+}
+@container (height < 350px) and (aspect-ratio < 1/1){
+  .drums-stage .drum-pad,.drums-stage .drum-pad[data-drum="2"]{width:37%;bottom:34%}
+}

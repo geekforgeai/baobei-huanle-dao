@@ -1,0 +1,73 @@
+.maze-field {
+  /* The turf rim and its shadow extend beyond the playable squares. */
+  --step: min(99cqw / (var(--cols) + .6), 98cqh / (var(--rows) + .76), 202px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--step));
+  grid-template-rows: repeat(var(--rows), var(--step));
+  margin-bottom: calc(var(--step) * .12);
+  isolation: isolate;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.maze-garden, .maze-runner, .maze-cell svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.maze-garden { z-index: -1 }
+.maze-field .maze-cell {
+  position: relative;
+  outline-offset: calc(var(--step) * -.15);
+  border-radius: 44%;
+  touch-action: none;
+  transform: none;
+}
+.maze-field .maze-cell:focus-visible { outline: 3px solid #1279bd }
+.maze-runner {
+  width: var(--step);
+  height: var(--step);
+  z-index: 2;
+  transition: transform .15s ease-out;
+}
+.maze-runner svg { width: 100%; height: 100%; overflow: visible }
+.maze-bunny { transform-origin: 50px 75px; animation: maze-sniff 3s ease-in-out infinite }
+.maze-cell .maze-paw, .maze-cell .maze-way { display: none }
+.maze-cell.was-here .maze-paw { display: block; color: #e3ac65 }
+.maze-cell.is-hint .maze-paw {
+  display: block;
+  color: #f5a210;
+  transform: scale(1.36);
+  filter: drop-shadow(0 1px 0 #ab6f25);
+}
+.maze-cell.is-hint::before, .maze-cell.is-open:hover::before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: #fffbd9;
+  box-shadow: 0 0 0 calc(var(--step) * .035) #ffbb16, 0 0 calc(var(--step) * .14) #ffdd19;
+  animation: maze-glow 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.maze-cell.is-hint.has-carrot .maze-paw { transform: scale(.85) translate(-29%, 21%); z-index: 1 }
+.maze-cell.is-open .maze-way { display: block }
+.maze-cell.is-hint .maze-way { color: #fd9b14 }
+.maze-way { transform: rotate(var(--dir)); color: #12ae9e }
+.maze-paw { transform: rotate(var(--trail,0deg)) scale(.72) }
+.maze-prize { transform-origin: 50px 83px; animation: maze-sway 2.6s ease-in-out infinite alternate }
+.maze-cell.picked .maze-prize { animation: maze-pick .34s ease-out forwards }
+.maze-cell.picked .maze-carrot { opacity: 0; transition: opacity .1s .25s }
+@keyframes maze-sniff {
+  42%, 58% { transform: scale(1) }
+  50% { transform: translateY(-2px) scale(.99,1.02) }
+}
+@keyframes maze-glow { to { background: #fff181; transform: scale(.9) } }
+@keyframes maze-sway { from { transform: rotate(-4deg) } to { transform: rotate(3deg) } }
+@keyframes maze-pick { to { transform: translateY(-46px) scale(.7); opacity: 0 } }
+@media (hover:none) {
+  .maze-cell.is-open:hover:not(.is-hint)::before { display: none }
+}

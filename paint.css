@@ -1,0 +1,107 @@
+/* A tray of paints on the right, tools on the left, with a 4:3 drawing surface. */
+.paint-studio{
+  --u:min(.54cqw,.98cqh);--paint-shadow:#dba068;
+  font-size:var(--u);display:grid;width:182em;height:100em;gap:2.5em;
+  grid-template-columns:27em 112em 38em;grid-template-rows:84em 13.5em;
+  grid-template-areas:"tools art palette" "tools actions palette";
+  color:#25446d;touch-action:manipulation;
+}
+.paint-studio button,.paint-palette,.paint-easel{
+  background:linear-gradient(165deg,#fffef6,#ffeac1);
+  border-radius:4em;box-shadow:inset 0 .5em .25em #fffdfc,0 .65em var(--paint-shadow),0 1.2em 1.3em #75411944
+}
+.paint-studio button{
+  display:flex;align-items:center;justify-content:center;gap:1em;
+  border:.37em solid #fff;min-width:0;min-height:0;
+  background:linear-gradient(#fffeef,#ffefcb);border-radius:3.4em
+}
+.paint-studio button:disabled{cursor:default;filter:saturate(.54);color:#7c828d}
+.paint-studio svg{width:7.5em;height:7.5em;flex-shrink:0}
+.paint-studio span{font-size:3.72em;font-weight:900;white-space:nowrap}
+.paint-tools{grid-area:tools;display:grid;grid-template-rows:repeat(5,1fr);gap:2.2em}
+.paint-tools button{position:relative;border-radius:5em}
+.paint-tools svg{width:10.7em;height:10.7em}
+.paint-tools button[aria-pressed=true]{
+  background:linear-gradient(160deg,#fff68b,#ffbd22);border-color:#fffff0;
+  box-shadow:inset 0 .62em .18em #fff589,0 .65em #dd8520,0 1.1em 1.7em #70462350;
+  color:#783810
+}
+.paint-tools button[aria-pressed=true]:after{content:"";position:absolute;top:-.62em;right:-.34em;border:.54em solid white;border-radius:50%;width:2.5em;height:2.5em;background:#10bf8a}
+.paint-easel{
+  grid-area:art;box-sizing:content-box;position:relative;
+  border-radius:2.3em;background:#fff;
+  box-shadow:0 0 0 .65em #ffe0a3,0 0 0 1em #cc8746,0 .63em 0 1em #b06637,0 1.6em 1.6em #59371b70
+}
+.paint-paper{display:block;width:100%;height:100%;border-radius:inherit;cursor:crosshair;touch-action:none;-webkit-touch-callout:none}
+.paint-actions{grid-area:actions;display:grid;align-items:end;gap:1.8em;grid-template-columns:1fr 1fr 1fr 1fr 1.18fr}
+.paint-actions button{height:93%;gap:.5em}
+.paint-actions span{font-size:3.44em}
+.paint-finish svg,.paint-actions svg{width:6.6em;height:6.6em}
+.paint-studio button.paint-finish{background:linear-gradient(#66dc79,#10ae6c);color:#fff;--paint-shadow:#0a8854;text-shadow:0 .08em #147652}
+.paint-studio button.paint-finish:disabled{background:linear-gradient(#c6d7d8,#89a2ab);--paint-shadow:#68778b}
+.paint-palette{grid-area:palette;display:grid;grid-template-rows:1fr 11.2em;padding:3.8em 2.6em 3em;gap:3.1em;border-radius:6em}
+.paint-swatches{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(6,1fr);place-items:center;gap:1.4em 2em}
+.paint-studio .paint-color,.paint-studio .paint-animal{
+  width:100%;height:100%;position:relative;
+  background:radial-gradient(ellipse at 28% 18%,#fff9,transparent 37%),var(--tint,#fff);
+  border:.55em solid white;border-radius:8em;
+  box-shadow:inset 0 -.85em .34em #3820551f,0 .48em .18em #a366323b
+}
+.paint-color[aria-pressed=true]:before{
+  content:"";width:4.4em;height:2em;
+  border-left:1.1em solid white;border-bottom:1.1em solid white;transform:translateY(-.4em) rotate(-45deg);filter:drop-shadow(0 .15em .28em #0d427588)
+}
+.paint-color[data-color="11"][aria-pressed=true]:before{border-color:#305381}
+.paint-studio .paint-swatches [aria-pressed=true]{outline:.68em solid #364879;outline-offset:.08em}
+.paint-animal canvas{position:absolute;width:95%;height:95%;object-fit:contain}
+.paint-sizes{display:flex;align-items:center;justify-content:space-around;background:#ddaa6a70;border-radius:7em;box-shadow:inset 0 .32em #ae6c3545}
+.paint-sizes button{height:96%;width:32%;border:0;border-radius:6em;box-shadow:none;background:none}
+.paint-sizes i{width:2em;height:2em;border-radius:50%;background:var(--paint-ink);box-shadow:0 0 0 .1em #78492255}
+.paint-sizes button:nth-child(2) i{width:4em;height:4em}
+.paint-sizes button:nth-child(3) i{width:6.7em;height:6.7em}
+.paint-sizes [aria-pressed=true]{background:white;box-shadow:0 .34em #c99164}
+.paint-gallery{
+  font-size:clamp(14px,2.1vmin,23px);color:#214972;
+  width:min(91vw,41em);padding:1em 1.2em;border:.3em solid white;
+  border-radius:1.8em;background:#fff6de;box-shadow:0 .35em #de9947;
+  overscroll-behavior:contain;max-height:88dvh
+}
+.paint-gallery::backdrop{background:#14325699}
+.paint-gallery header,.paint-prints figure{display:flex;align-items:center;justify-content:space-between}
+.paint-gallery header{font-size:1.3em;margin:0 0 .7em}
+.paint-gallery button{border:.14em solid white;color:#1e456d;background:#ffdf91;box-shadow:0 .15em #cc9460;border-radius:2em;min-height:2.35em;padding:.25em .69em;gap:.23em}
+.paint-gallery button svg{width:1.4em;height:1.4em}
+.paint-prints{display:grid;gap:1em;grid-template-columns:repeat(3,1fr)}
+.paint-prints figure{margin:0;flex-direction:column;gap:.4em}
+.paint-prints img{width:100%;border-radius:.48em;border:1px solid #f2ddc0;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.paint-prints img{cursor:zoom-in}
+.paint-gallery .paint-prints figure[hidden]{display:none}
+.paint-gallery.enlarged .paint-prints{display:block}
+.paint-gallery.enlarged img{width:auto;max-width:100%;max-height:55dvh;cursor:zoom-out}
+.paint-gallery.enlarged{width:min(94vw,52em)}
+.paint-gallery p{text-align:center;margin:.92em auto .25em}
+@media(max-width:560px){.paint-prints{grid-template-columns:repeat(2,1fr)}}
+@container (aspect-ratio < 1.42/1){
+  .paint-studio{
+    --u:min(.86cqw,.65cqh);
+    width:112em;height:151em;grid-template-columns:112em;
+    grid-template-rows:18em 84em 28em 13.5em;gap:2.5em;
+    grid-template-areas:"tools" "art" "palette" "actions"
+  }
+  .paint-tools{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr;gap:1.7em}
+  .paint-tools svg{width:8.3em;height:8.3em}
+  .paint-palette{grid-template-columns:1fr 14em;grid-template-rows:1fr;gap:2em;padding:1.4em 2.1em;border-radius:4em}
+  .paint-swatches{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr);gap:1.35em 1.75em}
+  .paint-sizes{flex-direction:column}
+  .paint-sizes button{width:100%;height:33%}
+  .paint-sizes button:nth-child(3) i{width:6em;height:6em}
+}
+@container (aspect-ratio < .67/1){
+  .paint-studio{--u:min(.856cqw,.566cqh);height:173em;grid-template-rows:21em 84em 40em 19em;gap:3em}
+  .paint-tools button,.paint-actions button{flex-direction:column;gap:0}
+  .paint-studio span{font-size:4.07em}
+  .paint-tools svg{width:11.1em;height:11.1em}
+  .paint-actions svg{width:8.3em;height:8.3em}
+  .paint-palette{padding:2.1em}
+  .paint-swatches{gap:2.4em}
+}

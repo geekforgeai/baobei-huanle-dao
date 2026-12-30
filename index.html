@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#69c5f8">
+  <title>宝贝欢乐岛 5.6 · 亲子游戏大厅</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="island.css">
+  <link rel="stylesheet" href="games.css">
+  <link rel="stylesheet" href="pairs.css">
+  <link rel="stylesheet" href="spot.css">
+  <link rel="stylesheet" href="mole.css">
+  <link rel="stylesheet" href="fruit.css">
+  <link rel="stylesheet" href="puzzle.css">
+  <link rel="stylesheet" href="maze.css">
+  <link rel="stylesheet" href="race.css">
+  <link rel="stylesheet" href="blocks.css">
+  <link rel="stylesheet" href="paint.css">
+  <link rel="stylesheet" href="drums.css">
+  <link rel="stylesheet" href="act.css">
+  <link rel="stylesheet" href="duel.css">
+  <link rel="stylesheet" href="pinyin.css">
+  <link rel="stylesheet" href="balloons.css">
+  <link rel="stylesheet" href="friends.css">
+  <link rel="stylesheet" href="train.css">
+  <link rel="stylesheet" href="tones.css">
+  <link rel="stylesheet" href="pictures.css">
+  <link rel="stylesheet" href="trace.css">
+</head>
+<body>
+<main id="home" aria-label="宝贝欢乐岛">
+  <div class="map" id="map">
+    <img id="art" src="island.png" width="1672" height="941" draggable="false" alt="宝贝欢乐岛，和家人一起探索五座小房子">
+    <canvas hidden id="life" width="1672" height="941" aria-hidden="true"></canvas>
+    <div id="lands" aria-label="五大乐园" role="group"></div>
+    <button id="openPinyin" aria-label="拼音乐园">
+      <span class="py-trio" aria-hidden="true"><i>ɑ</i><i>o</i><i>e</i></span>
+      <span class="py-sign">拼音乐园</span>
+    </button>
+    <button id="welcome" aria-label="听小岛姐姐打招呼" title="听小岛姐姐打招呼"></button>
+    <div class="tools">
+      <button id="stars" aria-label="我的星星"><span id="count">0</span></button>
+      <button id="sound" aria-label="声音" aria-pressed="true"></button>
+      <button id="settings" aria-label="设置"></button>
+    </div>
+  </div>
+  <section id="quick" class="quick" aria-label="全部玩法卡片"></section>
+</main>
+<section id="pinyinHub" hidden aria-label="拼音乐园">
+  <div class="py-map">
+    <img id="pyArt" src="拼音乐园-5.1-大厅效果图.png" draggable="false" alt="拼音乐园，和小兔子、小狐狸一起学拼音">
+    <div class="py-tools">
+      <button id="pyBack" aria-label="返回宝贝欢乐岛"></button>
+      <button id="pyStars" aria-label="我的星星"><span id="pyCount">0</span></button>
+      <button id="pySound" aria-label="声音" aria-pressed="true"></button>
+      <button id="pyPrefs" aria-label="设置"></button>
+    </div>
+    <div id="pyDoors"></div>
+  </div>
+  <div class="py-practice" aria-label="发音练习"></div>
+</section>
+<img id="toys" src="toys.png" alt="" hidden>
+<img id="animals" src="animals.png" alt="" hidden>
+<img id="scenes" src="scenes.png" alt="" hidden>
+<img id="adventures" src="adventures.png" alt="" hidden>
+<dialog id="popup" aria-labelledby="heading">
+  <div class="window">
+    <header>
+      <button class="round" id="back" aria-label="返回"></button>
+      <h1 id="heading" tabindex="-1"></h1>
+      <button class="round" id="close" aria-label="回到小岛"></button>
+    </header>
+    <div id="sheet"></div>
+  </div>
+</dialog>
+<dialog id="play" aria-labelledby="gameTitle">
+  <img id="meadow" src="meadow.png" alt="" draggable="false">
+  <div class="gamebar">
+    <button id="leaveGame" class="game-key" aria-label="返回玩法卡"></button>
+    <div class="game-caption"><h2 id="gameTitle"></h2><span id="tier"></span></div>
+    <div class="points"><span id="score"></span></div>
+    <button id="gameSound" class="game-key" aria-label="游戏声音"></button>
+  </div>
+  <div id="board"></div>
+  <div class="gamebar foot">
+    <button id="againBtn" class="game-key" aria-label="重新开始" title="重新开始"></button>
+    <button id="gamePrompt" disabled><span id="promptWords" role="status"></span></button>
+    <button id="tipBtn" class="game-key" aria-label="提示" title="提示"></button>
+  </div>
+  <div id="victory" hidden>
+    <section role="group" aria-labelledby="cheers">
+      <div id="prize"></div>
+      <h2 id="cheers">我们做到了！</h2>
+      <p id="result"></p>
+      <div class="finish-actions">
+        <button id="replayBtn" class="lozenge">再玩一局</button>
+        <button id="nextBtn" class="lozenge go"></button>
+      </div>
+      <button id="homeBtn">回到小岛</button>
+    </section>
+  </div>
+</dialog>
+<audio id="islandVoice" preload="none" hidden></audio>
+<div id="notice" role="status"></div>
+<script src="wheel.js"></script>
+<script src="seesaw.js"></script>
+<script src="scene.js"></script>
+<script src="games.js"></script>
+<script src="pairs.js"></script>
+<script src="spot.js"></script>
+<script src="mole.js"></script>
+<script src="fruit.js"></script>
+<script src="puzzle.js"></script>
+<script src="maze.js"></script>
+<script src="race.js"></script>
+<script src="blocks.js"></script>
+<script src="paint.js"></script>
+<script src="drums.js"></script>
+<script src="act.js"></script>
+<script src="duel.js"></script>
+<script src="voice-clips.js"></script>
+<script src="pinyin-clips.js"></script>
+<script src="pinyin.js"></script>
+<script src="balloons.js"></script>
+<script src="friends.js"></script>
+<script src="phonics-clips.js"></script>
+<script src="train.js"></script>
+<script src="tones.js"></script>
+<script src="learn-clips.js"></script>
+<script src="pictures.js"></script>
+<script src="trace.js"></script>
+<script src="lobby.js"></script>
+</body>
+</html>

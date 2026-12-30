@@ -1,0 +1,57 @@
+.race-game {
+  position:relative;
+  width:min(99cqw,212cqh,1510px);height:97cqh;
+  isolation:isolate;
+  background:#a4e551;
+  border:clamp(3px,.8cqh,7px) solid #fffbe5;
+  border-radius:clamp(16px,5.6cqh,46px);
+  box-shadow:0 .28em #d28a41,0 .55em .66em #17365454;
+  overflow:hidden;
+  --race-unit:clamp(40px,min(14.5cqh,10.2cqw),88px);
+  --race-inset:clamp(6px,2.45cqmin,23px);
+  touch-action:none;
+  -webkit-touch-callout:none
+}
+.race-track {
+  display:block; width:100%;height:100%;cursor:pointer;
+  touch-action:none
+}
+.race-game button {
+  position:absolute;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:5em;
+  color:#114c7c;line-height:1.25;
+  font-size:clamp(13px,calc(var(--race-unit)*.33),26px);
+  background:linear-gradient(#fff,#fff2c9);
+  border:2px solid white;
+  box-shadow:0 .22em #df9b46,0 .32em .4em #60351736
+}
+.race-game button:focus-visible{outline-color:#112e71;outline-offset:1px}
+.race-game .race-left,.race-game .race-right{
+  bottom:calc(var(--race-inset) + .24em);
+  width:calc(1.43*var(--race-unit));height:calc(1.18*var(--race-unit));
+  background:linear-gradient(#7eefff,#1fbdfb 45%,#0986e4);
+  box-shadow:inset 0 -.14em .16em #0554a744,0 .22em #065790,0 .36em .42em #092f5f4d;
+  border:clamp(3px,.64cqmin,6px) solid white;
+}
+.race-left,.race-car{left:var(--race-inset)}
+.race-right,.race-pause{right:var(--race-inset)}
+.race-game .race-left svg,.race-game .race-right svg{width:66%;height:85%;filter:drop-shadow(0 2px #1285bf)}
+.race-game .race-right svg{transform:scaleX(-1)}
+.race-car,.race-pause{top:var(--race-inset)}
+.race-game .race-pause{width:var(--race-unit);height:var(--race-unit)}
+.race-pause svg{width:57%;height:57%}
+.race-game .race-car{gap:.27em;height:var(--race-unit);padding:0 .83em 0 .37em}
+.race-car canvas{height:94%;width:auto}
+.race-game .race-resume {
+  inset:0;margin:auto;width:fit-content;
+  height:calc(1.26*var(--race-unit));padding:0 1.3em;
+  color:white;gap:.45em;
+  background:linear-gradient(#8fe560,#0cb073);
+  box-shadow:0 .24em #0f8148,0 0 0 2600px #26365756
+}
+.race-resume svg{width:1.4em;height:1.4em}
+.race-game .race-resume[hidden]{display:none}
+@container (aspect-ratio < 1/1) {
+  .race-game{--race-unit:clamp(40px,13cqw,85px);height:min(97cqh,177cqw)}
+}

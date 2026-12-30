@@ -1,0 +1,22 @@
+# Local test runs and authoring files
+/.review/
+/node_modules/
+/传到iPad/
+/宝贝欢乐岛.html
+*.mp3
+*.wav
+*.dat
+*.raw
+*.packet
+*.pub
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Only these two files are served by GitHub Pages.
+/docs/*
+!/docs/.nojekyll
+!/docs/index.html

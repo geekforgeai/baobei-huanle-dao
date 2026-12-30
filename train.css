@@ -1,0 +1,126 @@
+#play[data-game="14"] #gamePrompt{font-family:IslandSingle,"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+/* Pinyin train. The car lettering is positioned in the same units as the SVG. */
+.train-game{
+  width:100%;height:100%;position:relative;display:flex;align-items:center;
+  justify-content:space-evenly;flex-direction:column;isolation:isolate;
+  --ticket:min(17.8cqh,15.4cqw);
+  --engine:min(1cqw,1.61cqh);
+  --tile:min(22cqh,18cqw);
+  --abc:IslandSingle,Arial,"Arial Rounded MT Bold",sans-serif
+}
+.train-listen{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(#fff,#fff3cf);padding:.12em .4em .12em .18em;
+  gap:.17em;border-radius:2em;font:800 var(--ticket)/1 var(--abc);
+  border:.05em solid #ffc534;flex:none;color:#145493;
+  box-shadow:inset 0 .035em #fff,.005em .059em #dd831e,0 .11em .08em #71503940
+}
+.train-listen:disabled{opacity:1;cursor:default}
+.train-ear{
+  width:.84em;height:.84em;display:grid;place-items:center;color:white;
+  background:linear-gradient(#61dcff,#128af1);border-radius:50%;
+  box-shadow:inset 0 .044em .04em #b4f4ff,0 .045em #0966bd
+}
+.train-ear svg{width:64%;height:64%}
+.train-listen:disabled .train-ear{background:#91b2c5;box-shadow:0 .045em #7d98ac}
+.train-name{display:flex;letter-spacing:.004em;padding-bottom:.035em}
+.train-name span+span{position:relative;color:#de5c12}
+.train-name svg{position:absolute;left:50%;top:.09em;transform:translateX(-50%);width:.36em;height:.19em}
+.train-word{
+  border-left:.04em dashed #efbc5d;padding-left:.32em;font-size:.58em;
+  line-height:1.13;color:#774229;font-family:"PingFang SC","Microsoft YaHei",sans-serif
+}
+
+.train-toy{position:relative;flex:none;font-size:var(--engine);width:100em;height:29.8em;pointer-events:none}
+.train-model{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .5em .28em #5630093a)}
+.train-panel,.train-plus{
+  position:absolute;display:grid;place-items:center;line-height:1;font-family:var(--abc);
+  font-weight:800;box-shadow:inset 0 .035em .03em white,0 .04em .01em #98541552;
+  background:linear-gradient(#fff,#fff4d3);color:#125999
+}
+.train-panel{
+  left:42.9%;top:16.8%;width:17.2%;height:53%;border-radius:23%;
+  font-size:14.2em;padding-bottom:.092em;border:.032em solid #fff;
+  text-shadow:0 .022em #16488730
+}
+.train-panel:last-child{left:74.9%;color:#d75a10}
+.train-plus{
+  font-size:7em;width:7.6%;height:25.5%;border-radius:50%;padding-bottom:.06em;
+  left:63.7%;top:31%;color:#914715;border:.05em solid #ffbf3a;box-shadow:0 .06em #b56616
+}
+.train-game:not(.is-rolling) .train-gap{
+  pointer-events:auto;color:#85501c;border:.036em dashed #b86712;background:#fff4c5;
+  box-shadow:0 0 0 .025em #fff5cf,inset 0 .06em .05em #c375135c;
+  animation:trainGlow 2s ease-in-out infinite
+}
+.train-game.is-over .train-gap{background:#d1ffcc;border-color:#067a43;color:#047142}
+.train-game.is-rolling .train-gap{background:#fff8d8;border-color:#fff}
+.train-tray{display:flex;justify-content:center;align-items:center;gap:min(4cqw,5cqh);flex:none}
+.train-pick{
+  --rim:#da3026;--base:#ab211a;--shine:#ff9275;--face:#ff4739;
+  position:relative;touch-action:none;border-radius:26%;width:var(--tile);height:var(--tile);
+  cursor:grab;outline-offset:6px;-webkit-touch-callout:none
+}
+.train-pick:nth-child(2){--rim:#0874db;--base:#094eaa;--shine:#5cdfff;--face:#1b98ff}
+.train-pick:nth-child(3){--rim:#188f4f;--base:#076b49;--shine:#90f477;--face:#27c374}
+.train-pick:nth-child(4){--rim:#8437d2;--base:#542594;--shine:#dfafff;--face:#ac66f0}
+.train-pick span,.train-ghost{
+  display:grid;place-items:center;pointer-events:none;width:100%;height:100%;padding-bottom:.106em;
+  border-radius:26%;font:800 calc(var(--tile)*.85)/1 var(--abc);color:white;
+  text-shadow:0 .035em var(--base),0 .055em .045em #0003;
+  background:linear-gradient(165deg,var(--shine),var(--face) 60%,var(--rim));
+  border:.03em solid var(--rim);
+  box-shadow:inset 0 .047em .03em #ffffffb0,inset 0 -.04em .045em var(--rim),
+    0 .058em var(--base),0 .12em .08em #3e331353
+}
+.train-panel[data-letter="p"],.train-pick[data-letter="p"] span,.train-ghost[data-letter="p"]{
+  grid-template-rows:minmax(0,1fr);padding-bottom:.29em
+}
+.train-pick span:before{
+  content:"";position:absolute;top:7%;left:12%;width:25%;height:7%;
+  border-radius:100%;background:#ffffffa6;transform:rotate(-19deg)
+}
+.train-pick:hover span{filter:brightness(1.06)}
+.train-pick:disabled,.train-pick.is-dragging{opacity:.45;cursor:default}
+.train-pick.is-right,.train-pick.is-hint{opacity:1;outline:calc(var(--tile)*.047) solid #fff711;outline-offset:.12em;box-shadow:0 0 .35em .33em white}
+.train-pick.is-hint span{animation:trainHint .8s infinite alternate ease-in-out}
+.train-pick.try-other span{animation:trainWobble .38s ease-in-out;filter:saturate(.6)}
+.train-ghost{
+  --rim:#ed9a0b;--base:#a95211;--shine:#fff481;--face:#ffbd27;
+  position:absolute;z-index:5;transform:translate(-50%,-60%) rotate(-4deg);
+  width:var(--tile);height:var(--tile);color:#6a3900;text-shadow:0 .026em #fff2a4
+}
+
+.train-puff,.train-paw,.train-spokes,.train-bear{transform-box:fill-box;transform-origin:center}
+.train-puff{animation:trainPuff 3s ease-in-out infinite}
+.train-paw{transform-origin:15% 84%;animation:trainWave 3s ease-in-out infinite}
+.train-bear{transform-origin:50% 84%;animation:trainNod 3s ease-in-out infinite}
+.train-game.is-rolling .train-spokes{animation:trainSpin .8s linear infinite}
+.train-game.is-rolling .train-track{animation:trainTrack 1s linear infinite}
+.train-game.is-rolling .train-toy{animation:trainChug 2.4s ease both}
+.train-game.is-rolling .train-puff{animation-duration:.8s}
+.train-game.is-rolling .train-lamp{filter:drop-shadow(0 0 1.8em #fff04b)}
+.train-game.is-rolling .train-gap{animation:trainWin .65s ease-in-out}
+@keyframes trainPuff{0%,100%{transform:translate(-4% ,3%) scale(.9)}50%{transform:translate(22%,-13%) scale(1.1)}}
+@keyframes trainWave{0%,50%,100%{transform:rotate(0)}25%,65%{transform:rotate(-13deg)}}
+@keyframes trainNod{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes trainGlow{50%{filter:brightness(1.1) drop-shadow(0 0 .044em #fff)}}
+@keyframes trainHint{to{filter:brightness(1.18);transform:scale(1.05)}}
+@keyframes trainWobble{20%,60%{transform:rotate(-9deg)}40%,80%{transform:rotate(9deg)}}
+@keyframes trainSpin{to{transform:rotate(-360deg)}}
+@keyframes trainTrack{to{transform:translateX(70px)}}
+@keyframes trainChug{
+  0%,100%{transform:translate(0,0)}
+  18%{transform:translate(1%,0)}
+  32%,54%,76%{transform:translate(-1.2%,-2%)}
+  43%,65%,87%{transform:translate(-1.2%,0)}
+}
+@keyframes trainWin{40%{transform:scale(1.16) rotate(5deg);box-shadow:0 0 .12em .025em #fff970}}
+@container (max-aspect-ratio: 11/10){
+  .train-game{--ticket:min(18cqh,20cqw);--tile:min(22cqh,20cqw)}
+}
+@container (max-aspect-ratio: 3/4){
+  .train-game{--ticket:22cqw;--tile:24cqw}
+  .train-game[data-size="4"]{--tile:20cqw}
+  .train-tray{gap:4cqw}
+}
