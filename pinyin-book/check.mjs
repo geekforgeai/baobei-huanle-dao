@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright-core'
 
 const channel=process.env.CHANNEL||'chrome'
-const url=new URL('../传到iPad/魔法拼音书-6.6.3-四音试玩版.html',import.meta.url)
+const url=new URL('../传到iPad/魔法拼音书-6.6.3.2-四音试玩版.html',import.meta.url)
 const landscape={width:1024,height:768},portrait={width:768,height:1024}
 const browser=await (channel==='webkit'?webkit.launch():chromium.launch({channel,headless:true}))
 try{

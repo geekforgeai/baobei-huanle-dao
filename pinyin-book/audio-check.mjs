@@ -1,7 +1,13 @@
 // Exercise real prompt completion and interruptions in the packaged file, offline.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-const url=new URL('../传到iPad/魔法拼音书-6.6.3-四音试玩版.html',import.meta.url)
+const url=new URL('../传到iPad/魔法拼音书-6.6.3.2-四音试玩版.html',import.meta.url)
+const lessons=[
+  ['a','m','a','ma'],
+  ['b','b','a','ba'],
+  ['sh','sh','u','shu'],
+  ['ai','p','ai','pai']
+]
 const errors=[]
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
 try{
@@ -23,23 +29,46 @@ try{
     await ctx.close()
     return durations
   })
+  const expected=new Set(['pyTry','pyYes','traceDot','traceArrow','win17'])
+  for(const [id,initial,final,word] of lessons){
+    for(const key of ['py_'+initial,'py_'+final,'verse_'+id,'train_'+word,'join_'+word,'word_'+word]){
+      expected.add(key)
+    }
+  }
+  assert.equal(expected.size,28)
+  assert.deepEqual(Object.keys(clips).sort(),[...expected].sort())
   console.log('Decoded speech in ms',clips)
   let score=0
-  for(const [id,word] of Object.entries({a:'ma',b:'ba',sh:'shu',ai:'pai'})){
+  for(const [id,initial,final,word] of lessons){
     await tap('[data-unit='+id+']')
     await playing('py_'+id)
+    const gems=el('#read .gem')
+    assert.equal(await gems.count(),3)
+    const parts=['py_'+initial,'py_'+final,'train_'+word]
+    for(const [i,part] of parts.entries()){
+      await gems.nth(i).tap()
+      await playing(part)
+    }
+    await tap('#read .hero')
+    await playing('py_'+id)
+    await p.waitForFunction(()=>!document.querySelector('#voice').dataset.playing)
     await tap('#listen')
     await playing('verse_'+id)
+    await p.waitForFunction(()=>!document.querySelector('#voice').dataset.playing)
     await el('#listen.readDone').waitFor()
     await tap('#join')
     await playing('join_'+word)
+    for(let i=0;i<3;i++){
+      await el('#read .gem.lit').waitFor()
+      await p.waitForFunction(index=>document.querySelectorAll('#read .gem')[index].classList.contains('lit'),i)
+    }
     await el('#join.readDone').waitFor()
     assert.equal(await el('#count').textContent(),String(++score))
     await tap('.visual-word')
-    await playing('train_'+word)
+    await playing('word_'+word)
     await tap('#back')
     await quiet()
-    console.log(id,'rhyme, blend, word and read star OK')
+    console.log(id,'single sound, three tiles, rhyme, blend, example and read star OK')
   }
   await tap('[data-unit=b]')
   await tap('[data-tab=write]')
@@ -58,14 +87,23 @@ try{
   await tap('#panel .close')
   await playing('py_b')
   assert.deepEqual(await el('#voice').evaluate(n=>[n.playbackRate,n.preservesPitch]),[0.85,true])
+  // Slow speech uses the media element. Capture its natural end before the
+  // application clears the current key, regardless of the clip's duration.
+  await el('#voice').evaluate(player=>{
+    function onEnd(){
+      if(player.dataset.playing!=='pyYes')return
+      window.cheerFinished={ended:player.ended,phase:document.querySelector('.choices').dataset.phase}
+      player.removeEventListener('ended',onEnd,true)
+    }
+    player.addEventListener('ended',onEnd,true)
+  })
   await tap('[data-sound=b]')
   await playing('pyYes')
-  await p.waitForTimeout(1060)
-  assert.equal(await el('.choices').getAttribute('data-phase'),'popping')
   await playing('py_b')
+  assert.deepEqual(await p.evaluate(()=>window.cheerFinished),{ended:true,phase:'popping'})
   await tap('[data-sound=b]')
   await tap('#stars')
-  await p.waitForTimeout(1250)
+  await el('.choices[data-phase="asking"]').waitFor()
   await quiet()
   await tap('#panel .close')
   await playing('py_b')
@@ -76,6 +114,29 @@ try{
   await tap('#back')
   await quiet()
   console.log('Demo cancellation, mute, slow speech, replay after settings and stars OK')
+
+  // The slow player should light each block near its recorded onset, even after
+  // the settings change and a trip back to the catalog.
+  await tap('[data-unit=ai]')
+  await tap('#join')
+  await playing('join_pai')
+  const cues=[]
+  for(let i=0;i<3;i++){
+    const cue=await p.waitForFunction(index=>{
+      const player=document.querySelector('#voice')
+      if(player.dataset.playing==='join_pai'&&document.querySelectorAll('#read .gem')[index].classList.contains('lit')){
+        return {rate:player.playbackRate,ms:Math.round(player.currentTime*1000)}
+      }
+    },i)
+    const {rate,ms}=await cue.jsonValue()
+    assert.equal(rate,0.85)
+    assert.ok(Math.abs(ms-[0,650,1430][i])<190,'Slow cue '+i+' at '+ms+' ms')
+    cues.push(ms)
+  }
+  await el('#join.readDone').waitFor()
+  await tap('#back')
+  assert.equal(await el('#count').textContent(),'4')
+  console.log('Slow blend cues in audio time (ms)',cues)
 
   // Refuse all media playback, with no Web Audio API, in this isolated page.
   await p.evaluate(()=>localStorage.removeItem('happy-island.pinyin-book.v1'))

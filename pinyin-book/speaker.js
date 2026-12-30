@@ -28,7 +28,7 @@ window.bookSpeaker=function bookSpeaker(player,prefs){
     }catch{}
   }
   function stop(){if(active)active.end(false)}
-  function speak(key){
+  function speak(key,onStart){
     stop()
     const data=window.bookAudio[key]
     if(!prefs.sound||!data||document.hidden)return Promise.resolve(false)
@@ -50,13 +50,18 @@ window.bookSpeaker=function bookSpeaker(player,prefs){
         resolve(complete)
       }
       const rate=prefs.slow ? 0.85 : 1
+      function started(){
+        if(active!==task||player.dataset.playing===key)return
+        player.dataset.playing=key
+        onStart?.()
+      }
       function media(){
         if(active!==task)return
         player.src='data:audio/mpeg;base64,'+data
         player.defaultPlaybackRate=rate
         player.playbackRate=rate
         player.preservesPitch=true
-        player.onplaying=()=>{if(active===task)player.dataset.playing=key}
+        player.onplaying=started
         player.onended=()=>end(true)
         player.onerror=()=>end(false)
         player.play().catch(()=>end(false))
@@ -79,7 +84,7 @@ window.bookSpeaker=function bookSpeaker(player,prefs){
           source.connect(ctx.destination)
           source.onended=()=>end(true)
           source.start()
-          player.dataset.playing=key
+          started()
         }).catch(media)
       }catch{media()}
     })

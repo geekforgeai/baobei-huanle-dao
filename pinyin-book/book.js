@@ -127,7 +127,7 @@ function openPage(next,id=current){
   else{
     const api={id,glyph:units[id].glyph,header,spark,icon,cloud,listen,award,
       pop:voice.pop,stop:voice.stop,sound:()=>prefs.sound,motion:()=>prefs.motion,
-      speak:key=>overlay.hidden?voice.speak(key):Promise.resolve(false)}
+      speak:(key,onStart)=>overlay.hidden?voice.speak(key,onStart):Promise.resolve(false)}
     dispose=({read:readUnit,write:window.mountBookWrite,play:window.mountBookPlay})[mode](root,api)
     page.insertAdjacentHTML('beforeend',foot())
   }
@@ -192,18 +192,24 @@ function readUnit(root,api){
     if(btn)btn.classList.add('reading')
     if(btn===left)hero.classList.add('speaking')
     if(index!==undefined)light(index)
-    if(btn===right){
+    function startBlend(){
+      if(ticket!==turn||btn!==right)return
       light(0)
-      const cues={ba:[650,1330],ma:[725,1510],shu:[760,1840],pai:[1100,2070]}[word]
-      cues.forEach((ms,i)=>timers.push(setTimeout(()=>light(i+1),ms/(prefs.slow?0.85:1))))
+      // The C voice tracks have onsets at 90, 720 and 1500 ms.
+      // Light up each block just before the corresponding sound.
+      const rate=prefs.slow ? 0.85 : 1
+      for(const [i,ms] of [650,1430].entries()){
+        timers.push(setTimeout(()=>light(i+1),ms/rate))
+      }
     }
     if(!api.sound()){
+      startBlend()
       if(btn)mark(btn)
       if(btn!==right)notice('声音已关，点右上角的小喇叭可以打开')
       timers.push(setTimeout(clear,btn===right?3100:700))
       return
     }
-    const complete=await api.speak(key)
+    const complete=await api.speak(key,startBlend)
     if(ticket!==turn)return
     clear()
     if(!overlay.hidden||document.hidden||!prefs.sound)return
@@ -215,7 +221,7 @@ function readUnit(root,api){
   root.querySelector('.teach').onclick=left.onclick=()=>play('verse_'+id,left)
   right.onclick=()=>{right.classList.remove('nudge');play('join_'+word,right)}
   gems.forEach((el,i)=>el.onclick=()=>play(keys[i],null,i))
-  root.querySelector('.visual-word').onclick=()=>play(keys[2],null,2)
+  root.querySelector('.visual-word').onclick=()=>play('word_'+word,null,2)
   root.addEventListener('pausebook',clear)
   root.addEventListener('soundchange',clear)
   if(api.sound())play('py_'+id,null)
@@ -260,7 +266,7 @@ function panelView(type){
   if(type==='settings'){
     html=option('sound','声音')+option('slow','慢速跟读')+option('motion','小岛动画')+
       (hosted?'<button id="bookHelp" class="option">怎么玩<span>？</span></button>':'')+
-      '<p>魔法拼音书 · 6.6.3 四音试玩版<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
+      '<p>魔法拼音书 · 6.6.3.2 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
   }else if(type==='stars'){
     html='<div class="legend"><span>读</span><span>写</span><span>玩</span></div>'+
       ids.map(id=>'<button class="summary" data-review="'+id+'" aria-label="复习 '+units[id].glyph+'"><b>'+units[id].glyph+'</b>'+
