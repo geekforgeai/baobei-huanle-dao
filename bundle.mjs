@@ -28,15 +28,36 @@ function embedded(name){
   }
   return 'src="data:image/'+ext+';base64,'+bytes.toString('base64')+'"'
 }
-const page=text('index.html')
+const source=text('index.html').replace(/\r\n/g,'\n')
+const catalogTags=source.match(/^ *<meta name="island-catalog" content="[^"]+">$/gm)
+if(catalogTags?.length!==1)throw Error('Expected a single game catalog')
+const [catalogTag]=catalogTags
+const address=catalogTag.match(/content="([^"]+)"/)[1]
+const hostedHere=address==='docs/games/catalog.json'
+if(!hostedHere){
+  // An external game library is a fixed, reviewed build setting.
+  const endpoint=new URL(address)
+  if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||
+      !endpoint.pathname.endsWith('/catalog.json')||endpoint.href!==address)throw Error('Invalid game catalog URL')
+}
+const shared=source
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,name)=>'<style>\n'+text(name)+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>'<script>\n'+text(name)+'\n</script>')
   .replace(/src="([^"/]+\.png)"/g,(_,name)=>embedded(name))
+// Only the published build can fetch games. Local HTML also stays offline
+// when an iPad viewer serves it through a loopback web server.
+const page=shared.replace(catalogTag+'\n','')
+if(page.includes('<meta name="island-catalog"'))throw Error('Offline build must have no catalog')
 writeFileSync(here('宝贝欢乐岛.html'),page)
 console.log('宝贝欢乐岛.html',Buffer.byteLength(page),'bytes')
 if(pages){
   mkdirSync(here('docs/'),{recursive:true})
   writeFileSync(here('docs/.nojekyll'),'')
-  writeFileSync(here('docs/index.html'),page)
+  if(hostedHere){
+    const catalog=JSON.parse(text(address))
+    if(catalog.schema!==1||!Array.isArray(catalog.games))throw Error('Invalid catalog')
+  }
+  const web=hostedHere?shared.replace(catalogTag,catalogTag.replace('docs/games/','games/')):shared
+  writeFileSync(here('docs/index.html'),web)
   console.log('GitHub Pages: docs/index.html')
 }

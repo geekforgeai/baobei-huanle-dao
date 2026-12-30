@@ -1,0 +1,32 @@
+/* Extension cards fit the illustrated islands without adding a seventh sign. */
+.extra-cover{display:grid;place-items:center;background:linear-gradient(155deg,#f5fcff,#d6eeff);overflow:hidden}
+.extra-cover>img,.extra-cover>.gift{display:block;width:100%!important;height:100%;object-fit:contain;min-width:0;min-height:0}
+.extra-cover .gift{display:block}
+#sheet .deck:not(.small):has(.extra-cover) .card{justify-content:center}
+@media (min-width:651px),(orientation:landscape){
+  #sheet .deck:not(.small):has(.extra-cover) .card span{font-size:clamp(14px,1.6vw,1.21em)}
+}
+.card:has(.extra-cover){min-width:0}
+.card:has(.extra-cover)>span{max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.23}
+#sheet .card:has(.extra-cover)>span,.quick .card:has(.extra-cover)>span{white-space:normal}
+#morePinyin:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:.55em;
+  min-height:44px;flex:none;padding:.35em 1.15em;margin:7px auto 10px;
+  background:linear-gradient(#fff,#ffe9aa);border:3px solid white;border-radius:4em;
+  font-weight:900;font-size:clamp(16px,2vw,21px);color:#155078;
+  box-shadow:0 .2em 0 #1594a8,0 .32em .46em #175c7255
+}
+#morePinyin:before{content:"";display:block;border:.44em solid transparent;border-left:.68em solid #0aaf79;margin-right:-.48em}
+@media(min-aspect-ratio:5/4){
+  #pinyinHub:has(#morePinyin:not([hidden])) .py-map{width:min(100vw,calc(177.68dvh - 134px))}
+}
+.extra-stage{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;border-radius:1em}
+.extra-status{
+  position:relative;display:grid;justify-items:center;gap:.92em;max-width:96%;padding:1.1em 1.5em;
+  background:#fffcf0;color:#144974;border:4px solid #fff;border-radius:1.2em;
+  font-size:clamp(15px,2.2vw,24px);box-shadow:0 .2em 0 #157a8647,0 .4em .8em #26457738
+}
+.extra-status button{min-height:44px}
+@media(max-height:400px){.extra-status{padding:.65em 1em;gap:.6em}}
+#play[data-extension] #gameTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#play[data-extension] #promptWords{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

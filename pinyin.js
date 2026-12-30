@@ -81,7 +81,7 @@ window.setupPinyin = function setupPinyin(ui){
     $('close').setAttribute('aria-label',hub.hidden?'回到小岛':'返回拼音乐园')
     if(hub.hidden)return
     $('pyStars').setAttribute('aria-label',$('stars').getAttribute('aria-label'))
-    $('pyCount').textContent=ui.collected.size
+    $('pyCount').textContent=$('count').textContent
     sounds.setAttribute('aria-pressed',String(ui.prefs.sound))
     sounds.innerHTML=ui.icon(ui.prefs.sound?'audio':'mute')
     for(const b of doors.querySelectorAll('[data-card]')){

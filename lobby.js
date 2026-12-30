@@ -63,7 +63,18 @@
     }
   }
   mergeProgress(saved)
-  const selected={}
+  const extras=window.setupIslandExtensions(prefs,()=>{persistent=false})
+  const selected=Object.create(null)
+  const allCards=()=>cards.map((_,i)=>i).concat(extras.ids())
+  const discovered=id=>typeof id==='number'?collected.has(id):extras.cards.has(id)
+  const passed=(id,level)=>typeof id==='number'?badges.has(id+'-'+level):extras.passed(id,level)
+  const cardId=s=>/^\d+$/.test(s)?Number(s):s
+  const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  function stats(){
+    const {found,won}=extras.counts()
+    const total=cards.length+extras.entries.size
+    return {found:collected.size+found,won:badges.size+won,total}
+  }
   let pinyin
   function save(){
     try{
@@ -76,12 +87,14 @@
   // Play one local recording at a time. A newer click invalidates pending decodes.
   let context,liveScene=()=>{},messageTimer,active,request=0
   const player=$('islandVoice')
+  let externalClip=null
   const decoded=new Map()
   function quiet(){
     stopDrums()
     ++request
     if(active){active.onended=null;active.stop();active.disconnect();active=null}
     player.pause()
+    if(externalClip){URL.revokeObjectURL(externalClip);externalClip=null}
     delete player.dataset.playing
   }
   function speak(key,manual=false){
@@ -89,6 +102,15 @@
     if(!prefs.sound || !prefs.voice || document.hidden)return
     const clip=window.islandClips?.[key], ticket=request
     const failure=()=>{if(ticket===request&&manual)note('这次没能播放，请再点一次。')}
+    if(key instanceof URL){
+      extras.voice(key).then(blob=>{
+        if(ticket!==request)return
+        externalClip=URL.createObjectURL(blob)
+        player.src=externalClip
+        return player.play().then(()=>{if(ticket===request)player.dataset.playing='extended'})
+      }).catch(failure)
+      return
+    }
     if(!clip)return failure()
     const fallback=()=>{
       if(ticket!==request)return
@@ -183,12 +205,13 @@
     clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.classList.remove('show'),2300)
   }
   function sync(){
-    $('count').textContent=collected.size
-    $('stars').setAttribute('aria-label','我的星星，探索'+collected.size+'颗，共'+cards.length+'颗，通关'+badges.size+'颗，共'+cards.length*3+'颗')
+    const {found,won,total}=stats()
+    $('count').textContent=found
+    $('stars').setAttribute('aria-label','我的星星，探索'+found+'颗，共'+total+'颗，通关'+won+'颗，共'+total*3+'颗')
     sounds.setAttribute('aria-pressed',String(prefs.sound))
     sounds.innerHTML=icon(prefs.sound?'audio':'mute')
     sounds.title=prefs.sound?'关闭声音':'打开声音'
-    $('quick').querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('found',collected.has(+el.dataset.card)))
+    $('quick').querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('found',discovered(cardId(el.dataset.card))))
     document.body.classList.toggle('still',!prefs.motion)
     pinyin?.sync()
     liveScene(prefs.motion,popup.open||document.hidden||!$('pinyinHub').hidden)
@@ -212,24 +235,33 @@
     })
   }
   $('toys').onload=()=>paintToys(document)
-  function toy(i){return '<canvas class="toy" width="360" height="360" data-art="'+i+'" aria-hidden="true"></canvas>'}
+  function toy(i){
+    const item=extras.entries.get(i)
+    if(item){
+      return '<i class="toy extra-cover" aria-hidden="true"'+(item.cover?' data-cover="'+i+'"':'')+'><svg class="gift"><use href="#extraGift"/></svg></i>'
+    }
+    return '<canvas class="toy" width="360" height="360" data-art="'+i+'" aria-hidden="true"></canvas>'
+  }
   function starStrip(id){
-    const stars=[0,1,2].map(level=>icon('star').replace('icon star',badges.has(id+'-'+level)?'icon bead lit':'icon bead'))
+    const stars=[0,1,2].map(level=>icon('star').replace('icon star',passed(id,level)?'icon bead lit':'icon bead'))
     return '<i class="level-stars" aria-hidden="true">'+stars.join('')+'</i>'
   }
   function cardGrid(list,compact=false,album=false){
     const tiles=list.map(i=>{
-      const found=collected.has(i)
-      const passed=['简单','普通','挑战'].filter((_,level)=>badges.has(i+'-'+level))
-      const detail=album?(found?'，已探索':'，未探索')+(passed.length?'，'+passed.join('、')+'已通关':'，待挑战'):''
+      const found=discovered(i)
+      const name=escapeText(extras.entries.get(i)?.name||cards[i][0])
+      const tiers=['简单','普通','挑战'].filter((_,level)=>passed(i,level))
+      const detail=album?(found?'，已探索':'，未探索')+(tiers.length?'，'+tiers.join('、')+'已通关':'，待挑战'):''
       const mark=album?starStrip(i):window.islandGames[i]?'<i class="ready-game" aria-label="可以玩">'+icon('play')+'</i>':''
-      return '<button data-card="'+i+'" class="card '+(found?'found':'')+'" aria-label="'+cards[i][0]+detail+'">'+
-        toy(i)+'<span>'+cards[i][0]+'</span>'+icon('star')+mark+'</button>'
+      return '<button data-card="'+i+'" class="card '+(found?'found':'')+'" aria-label="'+name+detail+'">'+
+        toy(i)+'<span>'+name+'</span>'+icon('star')+mark+'</button>'
     })
-    return '<div class="deck '+(compact?'small':'')+'" style="--cols:'+list.length+'">'+tiles.join('')+'</div>'
+    return '<div class="deck '+(compact?'small':'')+'" style="--cols:'+(list.length===4?4:Math.min(3,list.length))+'">'+tiles.join('')+'</div>'
   }
-  const games=window.setupGames({icon,prefs,speak,quiet,pop,sfx,mute,home,
+  const games=window.setupGames({icon,prefs,speak,quiet,pop,sfx,mute,home,passed,
+    extraVoice:id=>extras.entries.get(id)?.winVoice,
     completed(id,level){
+      if(extras.entries.has(id)){extras.record(id,level);return}
       badges.add(id+'-'+level)
       save()
     },
@@ -247,45 +279,53 @@
       popup.showModal()
     }else if(remember&&current)trail.push({...current,focus:document.activeElement?.dataset.card})
     current=page
-    const {type,id}=page, area=places.find(z=>z.games.includes(id))||{color:'#157ba4',pale:'#d4f8ff'}
+    const {type,id}=page,item=extras.entries.get(id)
+    const area=(item?places[extras.areas.indexOf(item.area)]:places.find(z=>z.games.includes(id)))||{color:'#157ba4',pale:'#d4f8ff'}
     let title,html,words,color='#216ba8',pale='#d9f5ff'
     let earned=false
     if(type==='area'){
-      const z=places[id]
-      title=z.name;words='land'+id
+      const z=places[id]||{name:'更多拼音游戏',color:'#157ba4',pale:'#d4f8ff',games:[]}
+      title=z.name;words=places[id]?'land'+id:null
       color=z.color;pale=z.pale
-      html='<p class="hint">'+(z.games.some(i=>window.islandGames[i])?'点带绿色箭头的卡片，开始游戏吧！':'翻开玩法卡，收集小星星')+'</p>'+cardGrid(z.games)
+      const ids=z.games.concat(extras.ids(extras.areas[id]))
+      html='<p class="hint">点带绿色箭头的卡片，开始游戏吧！</p>'+cardGrid(ids)
     }else if(type==='card'){
-      const [name,rule,together]=cards[id]
+      const [name,rule,together]=item?[item.name,escapeText(item.rule),'']:cards[id]
       color=area.color;pale=area.pale
-      title=name;words='card'+id
-      earned=!collected.has(id)
-      if(earned){collected.add(id);save()}
-      const read=prefs.voice&&prefs.sound?'<button class="read" id="repeat">'+icon('audio')+'听一听</button>':''
+      title=name;words=item?item.voice:'card'+id
+      earned=!discovered(id)
+      if(earned){
+        if(item)extras.record(id)
+        else{collected.add(id);save()}
+      }
+      const read=words&&prefs.voice&&prefs.sound?'<button class="read" id="repeat">'+icon('audio')+'听一听</button>':''
       const play=!!window.islandGames[id]
       html='<div class="story'+(play?' playable':'')+'"><div class="picture">'+toy(id)+'<div class="award">'+icon('star')+(earned?'发现新星星！':'已经点亮')+'</div></div>'+
-        '<div class="instructions">'+(play?'<p>'+rule+'</p>'+games.picker(id,selected[id]||0,badges,read):
+        '<div class="instructions">'+(play?'<p>'+rule+'</p>'+games.picker(id,selected[id]||0,read):
           '<b>玩法预告</b><p>'+rule+'</p><b>现在一起玩</b><p>'+together+'</p>'+read)+'</div></div>'
     }else if(type==='book'){
       title='我的星星';color='#9a5019';pale='#fff0ad'
       words='stars'
+      const {found,won,total}=stats()
       html='<div class="book-stats">'+
-        '<span>'+icon('star')+'探索 <b>'+collected.size+' / '+cards.length+'</b></span>'+
-        '<span>'+icon('star').replace('icon star','icon bead lit')+'通关 <b>'+badges.size+' / '+cards.length*3+'</b></span></div>'+
-        cardGrid(cards.map((_,i)=>i),true,true)
+        '<span>'+icon('star')+'探索 <b>'+found+' / '+total+'</b></span>'+
+        '<span>'+icon('star').replace('icon star','icon bead lit')+'通关 <b>'+won+' / '+total*3+'</b></span></div>'+
+        cardGrid(allCards(),true,true)
     }else{
       title='小岛设置'
       const toggles=[['sound','声音'],['voice','中文讲解'],['motion','小岛动画']]
       html='<div class="switches">'+toggles.map(([k,label])=>'<button role="switch" data-pref="'+k+'" aria-checked="'+prefs[k]+'" '+(k==='voice'&&!prefs.sound?'disabled':'')+'>'+label+'<i></i></button>').join('')+
         (document.fullscreenEnabled?'<button id="wide">'+(document.fullscreenElement?'退出全屏':'全屏显示')+icon('expand')+'</button>':'')+
-        '</div><p class="local">小岛姐姐 · 离线中文配音<br>'+(persistent?'星星保存在当前浏览器中':'当前只能在本次打开期间保存星星')+'</p>'
+        '</div><div id="backup"></div><p class="local">小岛姐姐 · 离线中文配音<br>'+(persistent?'星星保存在当前浏览器中':'当前只能在本次打开期间保存星星')+'</p>'
     }
     popup.dataset.page=type
     popup.style.setProperty('--ink',color);popup.style.setProperty('--pale',pale)
     heading.textContent=title
     $('back').style.visibility=trail.length?'visible':'hidden'
+    extras.clear(sheet)
     sheet.innerHTML=html
-    paintToys(sheet);sync()
+    if(type==='prefs')window.mountIslandBackup($('backup'))
+    paintToys(sheet);extras.paint(sheet);sync()
     popup.scrollTop=0
     const focus=returnTo!=null?sheet.querySelector('[data-card="'+returnTo+'"]'):null
     ;(focus||heading).focus({preventScroll:true})
@@ -344,8 +384,8 @@
     const btn=e.target.closest('button')
     if(!btn||btn.disabled||btn.closest('#play'))return
     if(btn.dataset.card!==undefined){
-      const id=+btn.dataset.card
-      pop(!collected.has(id));show({type:'card',id})
+      const id=cardId(btn.dataset.card)
+      pop(!discovered(id));show({type:'card',id})
     }else if(btn!==sounds&&!btn.closest('#pinyinHub')&&btn.dataset.pref!=='sound')pop()
   })
   // The illustration includes the green arrows. Each picture and sign share a touch target.
@@ -371,8 +411,25 @@
   sounds.onclick=mute
   $('settings').onclick=()=>show({type:'prefs'})
   pinyin=window.setupPinyin({icon,prefs,show,sync,mute,speak,quiet,pop,note,collected,badges,paintToys})
-  $('quick').innerHTML='<h2>玩法图鉴</h2>'+cardGrid(cards.map((_,i)=>i),true)
-  paintToys($('quick'))
+  function indexCards(){
+    const quick=$('quick')
+    extras.clear(quick)
+    quick.innerHTML='<h2>玩法图鉴</h2>'+cardGrid(allCards(),true)
+    paintToys(quick);extras.paint(quick)
+  }
+  indexCards()
+  $('morePinyin').onclick=()=>show({type:'area',id:5})
+  extras.load().then(added=>{
+    if(!added)return
+    $('morePinyin').hidden=extras.ids('pinyin').length===0
+    indexCards()
+    if(current?.type==='area'||current?.type==='book'){
+      const focus=document.activeElement?.dataset.card
+      const position=popup.scrollTop
+      show(current,false,focus)
+      popup.scrollTop=position
+    }else sync()
+  })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();sync()})
   window.addEventListener('pagehide',quiet)
   reduced.addEventListener('change',e=>{if(!explicitMotion){prefs.motion=!e.matches;sync()}})

@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#69c5f8">
-  <title>宝贝欢乐岛 5.7 · 亲子游戏大厅</title>
+  <meta name="island-catalog" content="docs/games/catalog.json">
+  <title>宝贝欢乐岛 6.2 · 亲子游戏大厅</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="island.css">
   <link rel="stylesheet" href="games.css">
@@ -27,8 +28,38 @@
   <link rel="stylesheet" href="tones.css">
   <link rel="stylesheet" href="pictures.css">
   <link rel="stylesheet" href="trace.css">
+  <link rel="stylesheet" href="extensions.css">
+  <link rel="stylesheet" href="backup.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="giftGold" x2=".27" y2="1">
+      <stop stop-color="#fff79f"/><stop offset=".44" stop-color="#ffcb36"/><stop offset="1" stop-color="#f08a12"/>
+    </linearGradient>
+    <linearGradient id="giftRibbon" x2=".9" y2=".5">
+      <stop stop-color="#ff8673"/><stop offset=".5" stop-color="#ff5655"/><stop offset="1" stop-color="#dc2d42"/>
+    </linearGradient>
+    <radialGradient id="giftShade">
+      <stop stop-color="#23527d" stop-opacity=".3"/><stop offset="1" stop-color="#23527d" stop-opacity="0"/>
+    </radialGradient>
+    <symbol id="extraGift" viewBox="0 0 160 160">
+      <ellipse cx="80" cy="140" rx="73" ry="13" fill="url(#giftShade)"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path d="M78 60C45 54 31 40 42 28Q57 14 78 60 M82 60C112 59 137 35 117 25Q97 16 82 60" fill="none" stroke="#ce2e44" stroke-width="14"/>
+        <path d="M78 56C45 50 31 36 42 24Q57 10 78 56 M82 56C112 55 137 31 117 21Q97 12 82 56" fill="none" stroke="url(#giftRibbon)" stroke-width="12"/>
+        <rect x="28" y="59" width="104" height="82" rx="14" fill="url(#giftGold)" stroke="#e88917" stroke-width="2"/>
+        <path fill="url(#giftRibbon)" d="M68 70H92V141H68Z"/>
+        <rect x="27" y="67" width="106" height="17" rx="6" fill="#9e430c" opacity=".22"/>
+        <rect x="21" y="53" width="118" height="25" rx="7" fill="url(#giftGold)" stroke="#e88917" stroke-width="2"/>
+        <path stroke="#fff7d7" stroke-width="3" fill="none" d="M26 68V61Q26 58 31 58H61"/>
+        <rect x="66" y="46" width="28" height="32" rx="5" fill="url(#giftRibbon)"/>
+        <path d="M80 86L87 99L102 101L91 112L94 126L80 119L66 126L69 112L58 101L73 99Z" fill="#fff3a2" stroke="white" stroke-width="4"/>
+        <path d="M22 15Q22 28 10 29Q21 30 22 42Q23 30 34 29Q23 28 22 15 M142 27Q143 36 151 37Q143 38 142 47Q141 38 133 37Q141 36 142 27" fill="#ffbd2e"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
 <main id="home" aria-label="宝贝欢乐岛">
   <div class="map" id="map">
     <img id="art" src="island.png" width="1448" height="1086" draggable="false" alt="宝贝欢乐岛，和家人一起探索六大乐园">
@@ -54,6 +85,7 @@
     </div>
     <div id="pyDoors"></div>
   </div>
+  <button type="button" hidden id="morePinyin">更多拼音游戏</button>
   <div class="py-practice" aria-label="发音练习"></div>
 </section>
 <img id="toys" src="toys.png" alt="" hidden>
@@ -127,6 +159,9 @@
 <script src="learn-clips.js"></script>
 <script src="pictures.js"></script>
 <script src="trace.js"></script>
+<script src="extensions.js"></script>
+<script src="extension-stage.js"></script>
+<script src="backup.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>

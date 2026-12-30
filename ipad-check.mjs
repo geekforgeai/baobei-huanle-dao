@@ -5,18 +5,23 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 
 const local=name=>new URL(name,import.meta.url)
-const url=local('./docs/index.html')
+const online=local('./docs/index.html')
+const url=existsSync(local('宝贝欢乐岛.html'))?local('宝贝欢乐岛.html'):online
 const data=readFileSync(url)
-if(existsSync(local('宝贝欢乐岛.html')))assert(data.equals(readFileSync(local('宝贝欢乐岛.html'))),'Working file differs from release')
+const published=readFileSync(online,'utf8')
+const tag=published.match(/^ *<meta name="island-catalog" content="(?:games\/|https:\/\/[^"]+\/)catalog\.json">\n/m)?.[0]
+assert(tag,'Missing online catalog')
+if(url!==online)assert.equal(published.replace(tag,'')===data.toString('utf8'),true,'Builds should differ only by the catalog tag')
 const normalize=s=>s.replace(/\r\n/g,'\n')
-const html=normalize(data.toString('utf8'))
+const html=normalize(url===online?published.replace(tag,''):data.toString('utf8'))
+assert(!html.includes('<meta name="island-catalog"'))
 assert(!/(?:src|href)\s*=\s*["'](?!(?:data:|#))|https?:\/\/(?!www\.w3\.org\/)|file:\/\/[^\s]|X-Amz-Signature|X-Goog-Signature|sediment:\/\//i.test(html),'External or local URL in package')
 const entry=readFileSync(local('index.html'),'utf8')
 for(const [,n] of entry.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)){
   assert(html.includes(normalize(readFileSync(local(n),'utf8')).trim()),'Outdated '+n)
 }
 const {CHANNEL='chrome',SHOTS}=process.env
-const dest=local('.review/final57/')
+const dest=local('.review/final62/')
 mkdirSync(dest,{recursive:true})
 const browser=CHANNEL==='webkit'?await webkit.launch({headless:true}):await chromium.launch({headless:true,channel:CHANNEL})
 try{
@@ -38,7 +43,7 @@ try{
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   }
   await page.goto(url.href)
-  assert((await page.title()).includes('5.7'))
+  assert((await page.title()).includes('6.2'))
   assert.deepEqual(await page.evaluate(async()=>{
     await document.fonts.ready
     await Promise.all([...document.images].map(i=>i.decode()))

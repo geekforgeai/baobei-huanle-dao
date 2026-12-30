@@ -24,9 +24,9 @@ window.setupGames = function setupGames(ui) {
     ctx.drawImage(img, x, y, w, h, (canvas.width-w*scale)/2, (canvas.height-h*scale)/2, w*scale, h*scale)
   }
 
-  function picker(id,selected,badges,read) {
+  function picker(id,selected,read) {
     const options=levels.map((label,i)=>{
-      const won=badges.has(id+'-'+i)
+      const won=ui.passed(id,i)
       return '<button data-level="'+i+'" aria-pressed="'+(i===selected)+'" aria-label="'+label+(won?'，已通关':'')+'">'+
         (won?icon('star'):'')+label+'</button>'
     })
@@ -70,6 +70,10 @@ window.setupGames = function setupGames(ui) {
     stage.querySelectorAll('.gamebar,#board').forEach(el=>el.inert=true)
     $('replayBtn').focus({preventScroll:true})
     ui.pop(true)
+    if(typeof session.id==='string'){
+      ui.speak(ui.extraVoice(session.id)||'bravo')
+      return
+    }
     const cheers=['win'+session.id,'bravo']
     if(session.id===0||session.id===1)cheers.push('wow')
     ui.speak(session.level===0?cheers[0]:cheers[Math.floor(Math.random()*cheers.length)])
@@ -79,6 +83,7 @@ window.setupGames = function setupGames(ui) {
     const session={id,level,title,timers:new Set(),won:false}
     round=session
     stage.dataset.game=id
+    stage.toggleAttribute('data-extension',typeof id==='string')
     stage.dataset.level=level
     $('gameTitle').textContent=title
     $('tier').textContent=levels[level]
@@ -95,7 +100,8 @@ window.setupGames = function setupGames(ui) {
       onSound(fn){session.soundChanged=fn;fn(ui.prefs.sound && ui.prefs.voice)},
       motion:()=>ui.prefs.motion,
       pop:ui.pop,sfx:ui.sfx,icon,quiet:ui.quiet,
-      hint(fn){session.hint=fn;$('tipBtn').disabled=false},
+      hint(fn){session.hint=fn;$('tipBtn').disabled=!fn},
+      leave(){if(round===session)leave()},
       say(message,aloud=false,repeatable=true){
         if(round!==session || session.won)return
         $('promptWords').textContent=message
@@ -121,7 +127,11 @@ window.setupGames = function setupGames(ui) {
         session.timers.add(timer)
         return timer
       },
-      win:summary=>finish(session,summary)
+      win(summary){
+        if(round!==session||session.won)return
+        if(typeof id==='string'&&!session.saved){session.saved=true;ui.completed(id,level)}
+        finish(session,summary)
+      }
     }
     function mount(){
       if(round===session)session.destroy=window.islandGames[id](api)

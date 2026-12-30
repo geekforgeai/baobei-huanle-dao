@@ -16,7 +16,21 @@
 Thumbs.db
 .vscode/
 .idea/
-# Only these two files are served by GitHub Pages.
+# Homepage plus the catalog and versioned, self-contained game assets.
 /docs/*
 !/docs/.nojekyll
 !/docs/index.html
+!/docs/games/
+/docs/games/*
+!/docs/games/catalog.json
+!/docs/games/*/
+/docs/games/*/*
+!/docs/games/*/*/
+/docs/games/*/*/*
+!/docs/games/*/*/index.html
+!/docs/games/*/*/*.webp
+!/docs/games/*/*/*.png
+!/docs/games/*/*/*.jpg
+!/docs/games/*/*/*.jpeg
+!/docs/games/*/*/*.mp3
+/宝贝欢乐岛-存档*.json
