@@ -3,6 +3,7 @@
 #write .freeLines{clip-path:inset(3px round 22px)}
 #write .step{font:inherit;color:inherit;cursor:pointer;min-width:0;padding:0 3px 5px}
 #write .step .stepName{font-size:25px;-webkit-text-stroke:.018em}
+#write .steps[data-count="1"] .step{max-width:318px}
 #write .steps[data-count="3"]{gap:19px}
 #write .steps[data-count="4"]{gap:15px}
 #write .steps[data-count="3"] .step svg,

@@ -4,11 +4,30 @@ window.mountBookPlay = function mountBookPlay(root,api){
   const {id,header,spark,icon,cloud,listen}=api
   const decks={
     a:[['a','o','e','i'],['a','u','v','o'],['a','ai','o','e']],
+    o:[['o','i','u','a'],['o','e','i','v'],['o','e','a','u']],
+    e:[['i','e','u','a'],['e','o','i','u'],['e','a','o','v']],
+    i:[['a','o','i','e'],['i','v','a','o'],['i','u','v','e']],
+    u:[['o','e','i','u'],['u','v','o','a'],['u','v','i','e']],
+    v:[['a','v','e','o'],['v','u','e','a'],['v','u','i','o']],
     b:[['p','b','d','q'],['b','p','m','f'],['b','d','p','q']],
     sh:[['zh','ch','sh','s'],['sh','s','h','x'],['sh','ch','zh','s']],
     ai:[['ao','ei','ui','ai'],['ai','a','i','an'],['ai','ei','ie','iu']]
   }
   const glyph=s=>s==='v'?'ü':s.replaceAll('a','ɑ')
+  const dotTips={i:'头上有一个点',u:'头上没有点',v:'头上有两个点'}
+  function label(key,t){
+    // Draw the same u stem for both sounds, with distinct dots even at phone size.
+    if(key in dotTips){
+      const stem=key==='i'?'M92 73V119':'M69 73V100C69 130 115 127 115 100M115 73V119'
+      const dots=key==='i'?[92]:key==='v'?[75,109]:[]
+      return `<g class="bounce vowel"><title>${t}</title>
+        <path d="${stem}"/>${dots.map(x=>`<circle cx="${x}" cy="46" r="9"/>`).join('')}
+      </g>`
+    }
+    const size=t.length>1?70:101
+    const y=/[pq]/.test(t)?109:t.length>1?114:124
+    return `<text class="bounce" x="92" y="${y}" style="font-size:${size}px">${t}</text>`
+  }
   // Keep the tap surfaces still while their illustrations float.
   const places=[
     [42,0,-9,['#ffbeb9','#ff736f','#fa392e','#dd2030'],'Q90 198 93 204T95 223'],
@@ -19,8 +38,6 @@ window.mountBookPlay = function mountBookPlay(root,api){
   function balloon(key,index){
     const [x,y,rotation,[lit,color,shade,dim],thread]=places[index]
     const t=glyph(key)
-    const labelSize=t.length>1?70:101
-    const yText=/[pq]/.test(t)?109:t.length>1?114:124
     return `<button type="button" class="pick" data-sound="${key}" aria-label="${t}" style="left:${x}px;top:${y}px;--lag:-${index*.89}s">
       <svg class="balloon" viewBox="0 0 184 206" width="177" aria-hidden="true">
         <defs>
@@ -38,7 +55,7 @@ window.mountBookPlay = function mountBookPlay(root,api){
           <g fill="white" opacity=".69"><ellipse cx="46" cy="36" rx="18" ry="8.5" transform="rotate(-42 46 36)"/><ellipse cx="25" cy="59" rx="4" ry="6" transform="rotate(22 25 59)"/></g>
           <path d="M151 120Q144 136 132 143" fill="none" stroke="white" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
         </g>
-        <text class="bounce" x="92" y="${yText}" style="font-size:${labelSize}px">${t}</text>
+        ${label(key,t)}
       </svg>
     </button>`
   }
@@ -76,7 +93,8 @@ window.mountBookPlay = function mountBookPlay(root,api){
     repeat.classList.remove('reading')
   }
   function guide(){
-    hint.innerHTML='找一找　<span class="syll">'+api.glyph+'</span>'
+    const tip=attempts>=2&&dotTips[id]?'，'+dotTips[id]:''
+    hint.innerHTML='找一找　<span class="syll">'+api.glyph+'</span>'+tip
   }
   async function prompt(retry=false){
     if(choices.dataset.phase!=='asking'||done)return

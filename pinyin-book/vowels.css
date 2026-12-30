@@ -1,0 +1,34 @@
+/* The transparent picture sheet has a separate illustration for each cue and example. */
+.toy{display:block;background-image:url('vowels.png');background-repeat:no-repeat;filter:drop-shadow(0 5px 4px #79511322);flex:none;pointer-events:none}
+.for-o .toy.character{width:249px;height:224.831px;background-size:1114.598px 445.727px;background-position:-2.248px -0px}
+.for-e .toy.character{width:162.284px;height:249px;background-size:1228.276px 491.187px;background-position:-281.209px -0px}
+.for-i .toy.character{width:255px;height:203.033px;background-size:1198.258px 479.182px;background-position:-468.91px -21.149px}
+.for-u .toy.character{width:215.673px;height:245px;background-size:1211.559px 484.501px;background-position:-732.556px -0px}
+.for-v .toy.character{width:260px;height:204.941px;background-size:1213.129px 485.129px;background-position:-953.129px -13.459px}
+.toy.example.for-o{width:201px;height:184.084px;background-size:986.592px 394.537px;background-position:-1.99px -205.478px}
+.toy.example.for-e{width:191.186px;height:199px;background-size:1033.029px 413.107px;background-position:-215.67px -212.545px}
+.toy.example.for-i{width:200px;height:191.479px;background-size:993.985px 397.494px;background-position:-395.99px -200px}
+.toy.example.for-u{width:184.623px;height:196px;background-size:1025.509px 410.1px;background-position:-620.063px -208.412px}
+.toy.example.for-v{width:180.535px;height:200px;background-size:964.964px 385.888px;background-position:-776.156px -185.888px}
+.companions{position:absolute;left:5px;top:64px;width:584px;height:300px;display:flex;gap:7px}
+.companions .halo{inset:-12px -16px}
+.companions .shade{bottom:0;left:6%;width:90%}
+.companions .hero,.companions .cue{position:relative;display:grid;place-items:center;width:284px;top:0;left:0;height:300px;border-radius:65px}
+.companions .hero .glyph{width:249px;height:255px;filter:drop-shadow(0 7px 4px #79511329)}
+.companions .cue{padding-bottom:40px}
+.companions .cue:active .character{scale:.97}
+.companions .cue-label{position:absolute;bottom:1px;display:flex;align-items:center;justify-content:center;gap:9px;color:#8e4215;background:linear-gradient(#fffdf3,#ffecb2);border:3px solid #fff;border-radius:40px;font-size:25px;line-height:38px;box-shadow:0 3px #e89e52,0 5px 9px #a4502c26;padding-inline:20px}
+.companions .cue-label svg{color:#e77808}
+.companions .cue:active .cue-label,.companions .cue.reading .cue-label{background:#ffe07d}
+.companions .cue .shade{bottom:32px}
+.companions .hero .shade{bottom:1px}
+.together .visual-word .toy.example{position:relative}
+#read .spell .gem{font-family:"Segoe UI",Arial,sans-serif}
+#panel.progress-panel{min-width:1040px;padding:36px}
+#panel.progress-panel h2{margin-bottom:22px}
+#panel.progress-panel p{margin:26px 0 0}
+.review-list{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.review-list .summary{padding:16px 19px;margin:0;gap:9px}
+.review-list .summary span{font-size:24px;display:grid;gap:4px;place-items:center;color:#75553b}
+.review-list .summary b{color:#1855aa;font-size:49px}
+.review-list .summary svg{height:47px;width:47px}

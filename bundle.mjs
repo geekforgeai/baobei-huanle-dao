@@ -59,7 +59,7 @@ if(pages){
   }
   const book=spawnSync(process.execPath,['pinyin-book/bundle.mjs','--pages'],{cwd:here('./'),stdio:'inherit',windowsHide:true})
   if(book.status!==0)throw Error('Cannot publish the pinyin book')
-  const hosted=shared.replace('<title>宝贝欢乐岛 6.5 · 亲子游戏大厅</title>','<title>宝贝欢乐岛 6.6.3.2 · 魔法拼音书试玩</title>')
+  const hosted=shared.replace('<title>宝贝欢乐岛 6.5 · 亲子游戏大厅</title>','<title>宝贝欢乐岛 6.6.4.2 · 魔法拼音书试玩</title>')
   const web=hostedHere?hosted.replace(catalogTag,catalogTag.replace('docs/games/','games/')):hosted
   writeFileSync(here('docs/index.html'),web)
   console.log('GitHub Pages: docs/index.html')

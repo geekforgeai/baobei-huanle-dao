@@ -1,13 +1,19 @@
 // Exercise real prompt completion and interruptions in the packaged file, offline.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-const url=new URL('../传到iPad/魔法拼音书-6.6.3.2-四音试玩版.html',import.meta.url)
+const url=new URL('../传到iPad/魔法拼音书-6.6.4.2-九音试玩版.html',import.meta.url)
 const lessons=[
   ['a','m','a','ma'],
   ['b','b','a','ba'],
   ['sh','sh','u','shu'],
-  ['ai','p','ai','pai']
+  ['ai','p','ai','pai'],
+  ['o','b','o','bo'],
+  ['e','g','e','ge'],
+  ['i','j','i','ji'],
+  ['u','zh','u','zhu'],
+  ['v','n','v3','nv']
 ]
+const withCue=new Set(['o','e','i','u','v'])
 const errors=[]
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
 try{
@@ -31,17 +37,22 @@ try{
   })
   const expected=new Set(['pyTry','pyYes','traceDot','traceArrow','win17'])
   for(const [id,initial,final,word] of lessons){
-    for(const key of ['py_'+initial,'py_'+final,'verse_'+id,'train_'+word,'join_'+word,'word_'+word]){
+    if(withCue.has(id))expected.add('cue_'+id)
+    for(const key of ['py_'+id,'py_'+initial,'py_'+final,'verse_'+id,'train_'+word,'join_'+word,'word_'+word]){
       expected.add(key)
     }
   }
-  assert.equal(expected.size,28)
+  assert.equal(expected.size,62)
   assert.deepEqual(Object.keys(clips).sort(),[...expected].sort())
   console.log('Decoded speech in ms',clips)
   let score=0
   for(const [id,initial,final,word] of lessons){
     await tap('[data-unit='+id+']')
     await playing('py_'+id)
+    if(withCue.has(id)){
+      await tap('#read .cue')
+      await playing('cue_'+id)
+    }
     const gems=el('#read .gem')
     assert.equal(await gems.count(),3)
     const parts=['py_'+initial,'py_'+final,'train_'+word]
@@ -66,6 +77,10 @@ try{
     assert.equal(await el('#count').textContent(),String(++score))
     await tap('.visual-word')
     await playing('word_'+word)
+    if(withCue.has(id)){
+      await tap('[data-tab=play]')
+      await playing('py_'+id)
+    }
     await tap('#back')
     await quiet()
     console.log(id,'single sound, three tiles, rhyme, blend, example and read star OK')
@@ -135,7 +150,7 @@ try{
   }
   await el('#join.readDone').waitFor()
   await tap('#back')
-  assert.equal(await el('#count').textContent(),'4')
+  assert.equal(await el('#count').textContent(),String(lessons.length))
   console.log('Slow blend cues in audio time (ms)',cues)
 
   // Refuse all media playback, with no Web Audio API, in this isolated page.

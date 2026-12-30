@@ -9,9 +9,33 @@ window.mountBookWrite = function mountBookWrite(root,api){
       `M${x+25} 120v29q0 17 17 17m-9 -11l9 11 -12 7`,'往下写，再往右弯']
   ]
   const down=x=>['竖',`M${x} 49V186`,`M${x-34} 54V175m-10 -13l10 13 10 -13`,'往下描']
+  const i=x=>[
+    ['竖',`M${x} 121V186`,`M${x+27} 122V183m-9 -12l9 12 9 -12`,'往下描'],
+    ['点',`M${x} 79h.1`,`M${x+38} 53l-23 17m2 -12l-2 12 14 1`,'轻轻点一下']
+  ]
+  const u=[
+    ['竖右弯','M222 121V159C222 199 273 189 290 169',
+      'M197 121V159Q197 190 218 200M204 201L218 200L215 185','往下写，再往右弯'],
+    ['竖','M290 121V186','M317 122V183M308 171L317 183L326 171','往下描']
+  ]
   const {id,glyph}=api
   const [message,strokes]={
     a:['先写<b>左半圆</b><br>再写<b>竖右弯</b>',a(284)],
+    o:['从<b>左上方</b>起笔<br>一笔<b>绕一圈</b>',[
+      ['圆圈','M235 127C212 143 218 186 256 186C302 186 302 121 256 121Q244 121 235 127',
+        'M205 117Q178 157 210 190M195 189L210 190L211 175','向左下绕，回到起点']
+    ]],
+    e:['先<b>向右</b>写横<br>再<b>向左</b>绕',[
+      ['横折左半圆','M222 153H290C290 113 238 111 225 140C211 176 251 201 286 176',
+        'M230 93H301M290 83L301 93L290 103M198 137Q187 173 215 196M200 196L215 196L214 181','向右写横，接着往左绕']
+    ]],
+    i:['先写<b>竖</b><br>再写<b>点</b>',i(256)],
+    u:['先写<b>竖右弯</b><br>再写<b>竖</b>',u],
+    v:['先写<b>u</b><br>再点<b>两点</b>',[
+      ...u,
+      ['左点','M233 79h.1','M195 53L218 70M216 58L218 70L204 71','点左边'],
+      ['右点','M279 79h.1','M317 53L294 70M296 58L294 70L308 71','点右边']
+    ]],
     b:['先写<b>竖</b><br>再写<b>右半圆</b>',[
       down(213),
       ['右半圆','M213 135C244 104 293 118 293 154C293 191 245 198 213 175',
@@ -23,11 +47,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
       down(267),
       ['弯竖','M267 143C283 113 337 110 337 148V186','M298 99Q363 91 362 176M352 163L362 176L372 163','向右弯，再往下描']
     ]],
-    ai:['先写<b>ɑ</b><br>再写<b>i</b>',[
-      ...a(253),
-      ['竖','M323 121V186','M350 122V183M341 171L350 183L359 171','往下描'],
-      ['点','M323 79h.1','M361 53L338 70M340 58L338 70L352 71','轻轻点一下']
-    ]]
+    ai:['先写<b>ɑ</b><br>再写<b>i</b>',[...a(253),...i(323)]]
   }[id]
   const step=(stroke,i)=>`
     <button type="button" class="step" data-example="${i}" aria-label="看第${i+1}笔，${stroke[0]}">
@@ -106,7 +126,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     const current=lines[stroke]
     lines.forEach((line,i)=>{
       paint(line,i<stroke?1:i>stroke?0:progress/line.last)
-      line.arrow.style.display=i<stroke||(id.length>1&&i>stroke)?'none':''
+      line.arrow.style.display=i<stroke||((id.length>1||id==='v')&&i>stroke)?'none':''
       line.arrow.setAttribute('stroke',i===stroke?'#11b971':'#f9a338')
     })
     point.style.display=current?'':'none'
@@ -114,12 +134,16 @@ window.mountBookWrite = function mountBookWrite(root,api){
     if(current){
       mark(current.samples[progress])
       const start='<span class="green">绿点</span>'
-      note.innerHTML=progress?'从'+start+'接着描':current.dot?'轻轻点一下'+start:'从'+start+'开始，'+strokes[stroke][3]
+      const dotHint=id==='v'?strokes[stroke][3]+'的'+start:'轻轻点一下'+start
+      note.innerHTML=progress?'从'+start+'接着描':current.dot?dotHint:'从'+start+'开始，'+strokes[stroke][3]
     }else note.textContent='写好啦！'
   }
   function showFree(){
     pen.hidden=true
-    const enough=notes.reduce((sum,n)=>sum+n.length,0)>80 && notes.length>=(id.length===2?2:1)
+    // The stem of i spans only 65 units. Its dot, like both dots in ü,
+    // contributes a separate pen tap with no travel.
+    const minStrokes=['i','u','v'].includes(id)?lines.length:id.length
+    const enough=notes.reduce((sum,n)=>sum+n.length,0)>(id==='i'?40:80) && notes.length>=minStrokes
     undo.disabled=!notes.length
     finish.disabled=!enough||signed
     note.textContent=signed?'写好啦！':!notes.length?'试着写一写 '+glyph:enough?'写好后，点一下完成':'再写一写 '+glyph
@@ -258,7 +282,11 @@ window.mountBookWrite = function mountBookWrite(root,api){
     else{
       const line=lines[stroke]
       if(!line)return
-      if(distance(line.samples[progress],p)>32){
+      // Keep the vertical tolerance for little fingers, but don't accept the
+      // same tap between the two dots of ü twice.
+      const center=256
+      const wrongSide=id==='v'&&line.dot&&(stroke===2?p.x>=center-3:p.x<=center+3)
+      if(wrongSide||distance(line.samples[progress],p)>32){
         if(progress&&distance(line.samples[0],p)<29){progress=0;showTrace()}
         else{
           note.innerHTML='先找<span class="green">绿点</span>哦！'

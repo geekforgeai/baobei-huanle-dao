@@ -21,22 +21,7 @@ nav button{top:902px;width:418px;height:147px}
 nav button:active,.tools button:active{background:#fffeee60}
 nav button:focus-visible,.tools button:focus-visible{outline-color:white}
 nav button .badge{position:absolute;left:10px;top:0;width:44px;height:44px;background:#16c37c;color:white;line-height:37px;font-size:28px;border:3px solid white;box-shadow:0 3px 5px #13403f4a;border-radius:50%}
-#catalog .sheet{--light:#ffae85;--mid:#ff714f;--bottom:#fa5127;--deep:#ce431e}
-#catalog .right{--light:#73dfff;--mid:#16acff;--bottom:#0879e9;--deep:#0058b5}
-.units{display:grid;gap:27px;margin:34px 38px 0}
-.unit{position:relative;height:203px;background:linear-gradient(#fffef6,#ffedd4);border:5px solid #fff;border-radius:50px;box-shadow:0 6px 0 #edb379,0 11px 18px #8f4f2024,inset 0 0 0 4px #ffd69c,inset 0 -7px 10px #ffbd6360}
-.right .unit{background:linear-gradient(#fbffff,#d6f3ff);box-shadow:0 6px 0 #73b7ec,0 11px 18px #21629e23,inset 0 0 0 4px #abe1ff,inset 0 -7px 10px #7ccfeb55}
-.unit.current{outline:5px solid #ffc124;outline-offset:0}
-.unit .spr{position:absolute;--size:179px;top:1px;left:20px}
-.unit .glyph{position:absolute;left:219px;top:-5px;width:158px;height:141px}
-.unit .bigB{--size:118px;left:238px;top:9px;width:118px;height:118px}
-.unit .next{position:absolute;right:25px;top:67px;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:4px solid white;background:linear-gradient(#7ceb8b,#1ac271);box-shadow:0 4px 0 #0c995e,0 6px 7px #17483544}
-.next:after{content:'';width:27px;height:30px;margin-left:6px;background:white;clip-path:polygon(0 0,100% 50%,0 100%);border-radius:8px}
-.unit .rating{position:absolute;left:225px;top:136px;display:flex;gap:11px}
-.unit .rating svg{width:40px;height:40px;filter:drop-shadow(0 2px 1px #a2713933)}
-.unit .rating svg:not(.on){opacity:.6}
 .lessons{background-image:url('lessons.png');background-size:300% 300%;background-position:var(--col) var(--row)}
-.unit .lessons.glyph{--size:143px;left:226px;top:-3px;width:143px;height:143px}
 .character{--row:0%}.example{--row:50%}.glyph{--row:100%}
 .for-a{--col:0%}.for-sh{--col:50%}.for-ai{--col:100%}
 .hero .lessons{--size:278px;left:-7px;top:20px}

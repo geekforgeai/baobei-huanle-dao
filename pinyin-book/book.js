@@ -24,6 +24,11 @@ const units={
   b:{glyph:'b',motto:'听广播',initial:'b',final:'a',word:'ba',han:'八'},
   sh:{glyph:'sh',motto:'小狮子',initial:'sh',final:'u',word:'shu',han:'书'},
   a:{glyph:'ɑ',motto:'张大嘴巴',initial:'m',final:'a',word:'ma',han:'妈'},
+  o:{glyph:'o',motto:'嘴巴圆圆',cue:'公鸡喔喔叫',initial:'b',final:'o',tone:'ō',word:'bo',han:'波'},
+  e:{glyph:'e',motto:'一只白鹅',cue:'白鹅的鹅',initial:'g',final:'e',tone:'ē',word:'ge',han:'鸽'},
+  i:{glyph:'i',motto:'一件衣服',cue:'衣服的衣',initial:'j',final:'i',tone:'ī',word:'ji',han:'鸡'},
+  u:{glyph:'u',motto:'一只乌鸦',cue:'乌鸦的乌',initial:'zh',final:'u',tone:'ū',word:'zhu',han:'猪'},
+  v:{glyph:'ü',motto:'一条小鱼',cue:'小鱼的鱼',initial:'n',final:'v3',tone:'ǚ',word:'nv',han:'女'},
   ai:{glyph:'ɑi',motto:'挨在一起',initial:'p',final:'ai',word:'pai',han:'拍'}
 }
 const names={read:'读一读',write:'写一写',play:'玩一玩'}
@@ -53,7 +58,13 @@ function merge(item){
   if(Array.isArray(item.stars))for(const k of item.stars)if(valid.includes(k))stars.add(k)
 }
 merge(start)
-let current=ids.includes(start.current)?start.current:'b',mode='catalog',dispose,root,toastTimer
+const completed=(id,mode)=>stars.has(id+'-'+mode)
+const mastered=id=>pages.every(p=>completed(id,p))
+function continueFrom(id){
+  const i=ids.indexOf(id)
+  return [...ids.slice(i),...ids.slice(0,i)].find(k=>!mastered(k))||id
+}
+let current=ids.includes(start.current)?start.current:'o',mode='catalog',dispose,root,toastTimer
 const voice=window.bookSpeaker(byId('voice'),prefs)
 const star=(on,w=45)=>icon('goldStar',w,'-3 -3 66 66',on?'class="on" fill="url(#starColor)" stroke="#ec8e0c" stroke-width="2.8"':'fill="#e6dcca" stroke="#baaa8e" stroke-width="2.5"')
 const picture=(id,type)=>'<i aria-hidden="true" class="spr free '+type+' '+(id==='b'?(type==='glyph'?'bigB':'bear'):'lessons for-'+id)+'"></i>'
@@ -79,7 +90,7 @@ function notice(html){
 }
 function sync(){
   byId('count').textContent=stars.size
-  byId('stars').setAttribute('aria-label','我的星星，已点亮 '+stars.size+' 颗，共 12 颗')
+  byId('stars').setAttribute('aria-label','我的星星，已点亮 '+stars.size+' 颗，共 '+valid.length+' 颗')
   byId('sound').setAttribute('aria-pressed',prefs.sound)
   byId('sound').title=prefs.sound?'关闭声音':'打开声音'
   document.body.classList.toggle('still',!prefs.motion)
@@ -102,18 +113,13 @@ function award(){
   if(stars.has(key))return
   stars.add(key);save();sync()
   const full=pages.every(p=>stars.has(current+'-'+p))
-  notice(star(true,48)+(stars.size===12?'四个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
+  notice(star(true,48)+(stars.size===valid.length?'九个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
 }
 function catalog(root){
-  function side(right,label,letters){
-    const cards=letters.map(id=>'<button class="unit '+(current===id?'current':'')+'" data-unit="'+id+'">'+
-      picture(id,'character')+picture(id,'glyph')+'<span class="rating"></span><span class="next"></span></button>')
-    return '<section class="sheet'+(right?' right':'')+'">'+header(label)+'<div class="units">'+cards.join('')+'</div></section>'
-  }
-  root.innerHTML=side(false,'声母',['b','sh'])+side(true,'韵母',['a','ai'])
-  for(const btn of root.querySelectorAll('[data-unit]'))btn.onclick=()=>openPage('read',btn.dataset.unit)
+  window.mountBookCatalog(root,{units,current,open:openPage,completed,star})
 }
 function openPage(next,id=current){
+  if(next==='catalog')id=continueFrom(id)
   if(mode===next&&current===id&&root)return
   byId('toast').hidden=true
   dispose?.();dispose=null
@@ -137,33 +143,34 @@ function openPage(next,id=current){
 // A child can listen to the individual sound, the memory rhyme, each
 // component of the syllable and the complete blend separately.
 function readUnit(root,api){
-  const {id,glyph}=api,{motto,initial,final,word,han}=units[id]
+  const {id,glyph}=api,{motto,initial,final,word,han,tone,cue}=units[id]
+  const onset=initial==='g'?'ɡ':initial
   const apple=icon('apple',73,'0 0 73 77')
-  const vowel='<span class="accent">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
-  const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':picture(id,'example')
+  const vowel=tone||'<span class="accent">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
+  const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':cue?'<i class="toy example for-'+id+'" aria-hidden="true"></i>':picture(id,'example')
   const tian=id==='b'?'<svg width="118" viewBox="0 0 120 120"><path d="M41 36Q33 80 11 99 M66 20Q78 81 108 99" fill="none" stroke="#163960" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg>':'<strong>'+han+'</strong>'
   root.innerHTML=`
   <section class="sheet learn">
     ${header('跟我读')}
-    <button class="hero ${id==='b'?'':'illustrated'}" aria-label="听 ${glyph} 的发音">
+    ${cue?window.vowelArt(id,glyph,cue,spark):`<button class="hero ${id==='b'?'':'illustrated'}" aria-label="听 ${glyph} 的发音">
       <span class="halo" style="inset:0 -30px -10px -20px"></span>
       <span class="shade" style="width:216px;top:256px;left:35px"></span>
       <span class="shade" style="width:329px;top:281px;left:244px"></span>
       ${picture(id,'glyph')}${picture(id,'character')}
       ${spark(24,169,28)}${spark(43,145,13)}${spark(228,251,22)}${spark(523,46,21)}
       <svg class="soundwaves" style="left:169px;top:45px" width="50" viewBox="0 0 50 52" stroke="#ffa900" stroke-width="8" fill="none" stroke-linecap="round"><path d="M6 16Q17 27 6 38M24 5Q45 26 24 47"/></svg>
-    </button>
+    </button>`}
     <button class="teach place">${motto}，<span class="syll">${[glyph,glyph,glyph].join(' ')}</span></button>
     ${listen('听一听')}
   </section>
   <section class="sheet right together">
     ${header('拼一拼')}
-    <div class="spell place ${glyph.length>1?'wide':''}">
-      <button class="gem redgem">${initial}</button>
+    <div class="spell place ${glyph.length>1||initial.length>1?'wide':''}">
+      <button class="gem redgem">${onset}</button>
       <div class="operator">+</div>
       <button class="gem">${vowel}</button>
       <svg width="49" viewBox="0 0 54 45"><path d="M6 23H46M31 7L47 23L31 39" fill="none" stroke="#708291" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <button class="gem leaf answer">${initial}${vowel}</button>
+      <button class="gem leaf answer">${onset}${vowel}</button>
     </div>
     <button class="visual-word ${id==='b'?'':'withToy'}" aria-label="${han}">${art}<span class="tian">${tian}</span></button>
     ${listen('听拼读','spellListen')}
@@ -171,6 +178,7 @@ function readUnit(root,api){
   const left=root.querySelector('.learn .cta'),right=root.querySelector('.spellListen')
   const hero=root.querySelector('.hero'),gems=[...root.querySelectorAll('.gem')]
   left.id='listen';right.id='join'
+  const example=root.querySelector('.cue')
   const timers=[]
   let ticket=0
   function clear(){
@@ -218,6 +226,7 @@ function readUnit(root,api){
     if(!complete)notice('声音没播出来，可以先看图练习')
   }
   hero.onclick=()=>play('py_'+id,left)
+  if(example)example.onclick=()=>play('cue_'+id,null)
   root.querySelector('.teach').onclick=left.onclick=()=>play('verse_'+id,left)
   right.onclick=()=>{right.classList.remove('nudge');play('join_'+word,right)}
   gems.forEach((el,i)=>el.onclick=()=>play(keys[i],null,i))
@@ -261,19 +270,20 @@ function panelView(type){
     page.inert=true
     overlay.hidden=false
   }
+  panel.classList.toggle('progress-panel',type==='stars')
   const title={help:'一起学拼音',settings:'魔法书设置',stars:'我的星星'}[type]
   let html
   if(type==='settings'){
     html=option('sound','声音')+option('slow','慢速跟读')+option('motion','小岛动画')+
       (hosted?'<button id="bookHelp" class="option">怎么玩<span>？</span></button>':'')+
-      '<p>魔法拼音书 · 6.6.3.2 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
+      '<p>魔法拼音书 · 6.6.4.2 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
   }else if(type==='stars'){
-    html='<div class="legend"><span>读</span><span>写</span><span>玩</span></div>'+
+    html='<div class="review-list">'+
       ids.map(id=>'<button class="summary" data-review="'+id+'" aria-label="复习 '+units[id].glyph+'"><b>'+units[id].glyph+'</b>'+
-        pages.map(p=>star(stars.has(id+'-'+p))).join('')+'</button>').join('')+
-      '<p>已经点亮 '+stars.size+' / 12 颗，点拼音可以复习。</p>'
+        pages.map(p=>'<span>'+star(completed(id,p))+names[p][0]+'</span>').join('')+'</button>').join('')+
+      '</div><p>已经点亮 '+stars.size+' / '+valid.length+' 颗，点拼音可以复习。</p>'
   }else{
-    html='<p>点卡片选一个拼音，试试下面的三个按钮。</p><p>读一读　点“听一听”和“听拼读”，跟着念。<br>写一写　从绿点出发，跟着箭头写。<br>玩一玩　听声音，找出三只气球。</p><button class="cta sky" id="gotIt">知道啦</button>'
+    html='<p>选一张彩色卡片开始学习。带小锁的拼音还在准备中。</p><p>读一读　点“听一听”和“听拼读”，跟着念。点左页配图还可以听新课的例词。</p><p>写一写　从绿点出发，跟着箭头写。<br>玩一玩　听声音，找出三只气球。</p><button class="cta sky" id="gotIt">知道啦</button>'
   }
   panel.innerHTML='<button class="close" aria-label="关闭">×</button><h2 id="modalTitle">'+title+'</h2>'+html
   panel.querySelector('.close').onclick=closePanel

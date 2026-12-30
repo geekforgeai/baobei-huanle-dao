@@ -4,6 +4,8 @@
   touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
 }
 #play .pick .balloon{left:0;top:0;width:177px;height:auto;pointer-events:none;overflow:visible}
+#play .vowel path{fill:none;stroke-width:15;stroke-linecap:round}
+#play .vowel circle{stroke:none}
 #play .pick:focus-visible{outline:5px dashed #247bbb;outline-offset:5px}
 #play .pick:active .balloon{filter:brightness(1.08) drop-shadow(1px 4px 3px #64272129)}
 #play .pick.retry .balloon{opacity:.63}
