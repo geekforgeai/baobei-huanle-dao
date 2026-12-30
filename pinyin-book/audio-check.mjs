@@ -1,7 +1,15 @@
 // Exercise real prompt completion and interruptions in the packaged file, offline.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-const url=new URL('../传到iPad/魔法拼音书-6.6.4.2-九音试玩版.html',import.meta.url)
+const url=new URL('../传到iPad/魔法拼音书-6.6.4.3-三十音试玩版.html',import.meta.url)
+const initials=[
+  ['p','a','pa'],['m','a','ma'],['f','a','fa'],
+  ['d','a','da'],['t','i','ti'],['n','v3','nv'],['l','a','la'],
+  ['g','e','ge'],['k','u','ku'],['h','e','he'],
+  ['j','i','ji'],['q','i','qi'],['x','i','xi'],
+  ['zh','u','zhu'],['ch','e','che'],['r','e4','re'],
+  ['z','u2','zu'],['c','a','ca'],['s','a3','sa'],['y','a','ya'],['w','a','wa']
+]
 const lessons=[
   ['a','m','a','ma'],
   ['b','b','a','ba'],
@@ -11,9 +19,11 @@ const lessons=[
   ['e','g','e','ge'],
   ['i','j','i','ji'],
   ['u','zh','u','zhu'],
-  ['v','n','v3','nv']
+  ['v','n','v3','nv'],
+  ...initials.map(([id,final,word])=>[id,id,final,word])
 ]
-const withCue=new Set(['o','e','i','u','v'])
+const withCue=new Set(['o','e','i','u','v',...initials.map(([id])=>id)])
+const finals={a:'ā',o:'ō',e:'ē',i:'ī',u:'ū',ai:'āi',v3:'ǚ',e4:'è',u2:'ú',a3:'ǎ'}
 const errors=[]
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
 try{
@@ -42,9 +52,10 @@ try{
       expected.add(key)
     }
   }
-  assert.equal(expected.size,62)
+  assert.equal(lessons.length,30)
+  assert.equal(expected.size,170)
   assert.deepEqual(Object.keys(clips).sort(),[...expected].sort())
-  console.log('Decoded speech in ms',clips)
+  console.log('Decoded',expected.size,'clips, longest in ms',Math.max(...Object.values(clips)))
   let score=0
   for(const [id,initial,final,word] of lessons){
     await tap('[data-unit='+id+']')
@@ -55,6 +66,15 @@ try{
     }
     const gems=el('#read .gem')
     assert.equal(await gems.count(),3)
+    // Draw the tone separately to keep the single-storey ɑ.
+    const labels=await gems.evaluateAll(nodes=>nodes.map(node=>{
+      const letter=node.querySelector('.accent')?.textContent
+      const mark=node.querySelector('.accent.third')?'\u030c':'\u0304'
+      const text=letter?node.textContent.replace(letter,letter+mark):node.textContent
+      return text.trim().replaceAll('ɑ','a').normalize('NFC')
+    }))
+    const onset=initial==='g'?'ɡ':initial
+    assert.deepEqual(labels,[onset,finals[final],onset+finals[final]],id+' displayed blend')
     const parts=['py_'+initial,'py_'+final,'train_'+word]
     for(const [i,part] of parts.entries()){
       await gems.nth(i).tap()

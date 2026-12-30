@@ -31,8 +31,41 @@ const units={
   v:{glyph:'ü',motto:'一条小鱼',cue:'小鱼的鱼',initial:'n',final:'v3',tone:'ǚ',word:'nv',han:'女'},
   ai:{glyph:'ɑi',motto:'挨在一起',initial:'p',final:'ai',word:'pai',han:'拍'}
 }
+// Each new initial pairs one picture cue with a separate two-part syllable.
+const initials=[
+  ['p','爬山坡','a','pa','趴'],
+  ['m','摸一摸','a','ma','妈'],
+  ['f','小斧头','a','fa','发'],
+  ['d','打小鼓','a','da','搭'],
+  ['t','跳一跳','i','ti','踢'],
+  ['n','小泥人','v3','nv','女'],
+  ['l','吹喇叭','a','la','拉'],
+  ['g','白鸽飞','e','ge','鸽'],
+  ['k','小蝌蚪','u','ku','哭'],
+  ['h','喝一口','e','he','喝'],
+  ['j','小公鸡','i','ji','鸡'],
+  ['q','七个球','i','qi','七'],
+  ['x','大西瓜','i','xi','西'],
+  ['zh','小蜘蛛','u','zhu','猪'],
+  ['ch','吃苹果','e','che','车'],
+  ['r','日出啦','e4','re','热'],
+  ['z','写汉字','u2','zu','足'],
+  ['c','小刺猬','a','ca','擦'],
+  ['s','吐细丝','a3','sa','撒'],
+  ['y','穿衣服','a','ya','鸭'],
+  ['w','小乌龟','a','wa','蛙']
+]
+const tones={i:'ī',u:'ū',e:'ē',v3:'ǚ',e4:'è',u2:'ú'}
+for(const [id,motto,final,word,han] of initials){
+  units[id]={glyph:id==='g'?'ɡ':id,motto,cue:motto,initial:id,final,tone:tones[final],word,han}
+}
+const reviewPages=[
+  ['声母 · 上','b p m f d t n l g k h'],
+  ['声母 · 下','j q x zh ch sh r z c s y w'],
+  ['韵母','a o e i u v ai']
+].map(([title,row])=>({title,letters:row.split(' ')}))
 const names={read:'读一读',write:'写一写',play:'玩一玩'}
-const pages=Object.keys(names),ids=Object.keys(units)
+const pages=Object.keys(names),ids=reviewPages.flatMap(p=>p.letters)
 const byId=id=>document.getElementById(id)
 const main=document.querySelector('main'),stage=byId('stage'),page=byId('page')
 const storeKey='happy-island.pinyin-book.v1'
@@ -64,7 +97,9 @@ function continueFrom(id){
   const i=ids.indexOf(id)
   return [...ids.slice(i),...ids.slice(0,i)].find(k=>!mastered(k))||id
 }
-let current=ids.includes(start.current)?start.current:'o',mode='catalog',dispose,root,toastTimer
+const oldSet=['b','sh','a','o','e','i','u','v','ai']
+const finishedNine=oldSet.includes(start.current)&&oldSet.every(mastered)&&stars.size===oldSet.length*pages.length
+let current=ids.includes(start.current)&&!finishedNine?start.current:'p',mode='catalog',dispose,root,toastTimer
 const voice=window.bookSpeaker(byId('voice'),prefs)
 const star=(on,w=45)=>icon('goldStar',w,'-3 -3 66 66',on?'class="on" fill="url(#starColor)" stroke="#ec8e0c" stroke-width="2.8"':'fill="#e6dcca" stroke="#baaa8e" stroke-width="2.5"')
 const picture=(id,type)=>'<i aria-hidden="true" class="spr free '+type+' '+(id==='b'?(type==='glyph'?'bigB':'bear'):'lessons for-'+id)+'"></i>'
@@ -113,7 +148,7 @@ function award(){
   if(stars.has(key))return
   stars.add(key);save();sync()
   const full=pages.every(p=>stars.has(current+'-'+p))
-  notice(star(true,48)+(stars.size===valid.length?'九个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
+  notice(star(true,48)+(stars.size===valid.length?'三十个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
 }
 function catalog(root){
   window.mountBookCatalog(root,{units,current,open:openPage,completed,star})
@@ -146,13 +181,17 @@ function readUnit(root,api){
   const {id,glyph}=api,{motto,initial,final,word,han,tone,cue}=units[id]
   const onset=initial==='g'?'ɡ':initial
   const apple=icon('apple',73,'0 0 73 77')
-  const vowel=tone||'<span class="accent">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
-  const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':cue?'<i class="toy example for-'+id+'" aria-hidden="true"></i>':picture(id,'example')
+  const accent=final==='a3'?'accent third':'accent'
+  const vowel=tone||'<span class="'+accent+'">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
+  const reused={n:'v',g:'e',j:'i',zh:'u'}
+  const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':
+    id==='m'?picture('a','example'):
+    cue?'<i class="toy example for-'+(reused[id]||id)+'" aria-hidden="true"></i>':picture(id,'example')
   const tian=id==='b'?'<svg width="118" viewBox="0 0 120 120"><path d="M41 36Q33 80 11 99 M66 20Q78 81 108 99" fill="none" stroke="#163960" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg>':'<strong>'+han+'</strong>'
   root.innerHTML=`
   <section class="sheet learn">
     ${header('跟我读')}
-    ${cue?window.vowelArt(id,glyph,cue,spark):`<button class="hero ${id==='b'?'':'illustrated'}" aria-label="听 ${glyph} 的发音">
+    ${cue?window.lessonArt(id,glyph,cue,spark):`<button class="hero ${id==='b'?'':'illustrated'}" aria-label="听 ${glyph} 的发音">
       <span class="halo" style="inset:0 -30px -10px -20px"></span>
       <span class="shade" style="width:216px;top:256px;left:35px"></span>
       <span class="shade" style="width:329px;top:281px;left:244px"></span>
@@ -263,7 +302,7 @@ function toggle(k){
   if(k==='sound'||k==='motion')root.dispatchEvent(new Event(k+'change'))
   if(prefs.sound)voice.pop()
 }
-function panelView(type){
+function panelView(type,reviewIndex=reviewPages.findIndex(group=>group.letters.includes(current))){
   if(overlay.hidden){
     focusBefore=document.activeElement
     pauseBook()
@@ -276,10 +315,14 @@ function panelView(type){
   if(type==='settings'){
     html=option('sound','声音')+option('slow','慢速跟读')+option('motion','小岛动画')+
       (hosted?'<button id="bookHelp" class="option">怎么玩<span>？</span></button>':'')+
-      '<p>魔法拼音书 · 6.6.4.2 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
+      '<p>魔法拼音书 · 6.6.4.3 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
   }else if(type==='stars'){
-    html='<div class="review-list">'+
-      ids.map(id=>'<button class="summary" data-review="'+id+'" aria-label="复习 '+units[id].glyph+'"><b>'+units[id].glyph+'</b>'+
+    const group=reviewPages[reviewIndex]
+    const pager=(id,label,arrow)=>'<button id="'+id+'" aria-label="'+label+'">'+arrow+'</button>'
+    html='<div class="review-turn">'+pager('reviewPrev','上一页','‹')+
+      '<span aria-live="polite">'+group.title+'　'+(reviewIndex+1)+' / '+reviewPages.length+'</span>'+
+      pager('reviewNext','下一页','›')+'</div><div class="review-list">'+
+      group.letters.map(id=>'<button class="summary" data-review="'+id+'" aria-label="复习 '+units[id].glyph+'"><b>'+units[id].glyph+'</b>'+
         pages.map(p=>'<span>'+star(completed(id,p))+names[p][0]+'</span>').join('')+'</button>').join('')+
       '</div><p>已经点亮 '+stars.size+' / '+valid.length+' 颗，点拼音可以复习。</p>'
   }else{
@@ -292,6 +335,15 @@ function panelView(type){
   for(const btn of panel.querySelectorAll('[data-option]'))btn.onclick=()=>{
     toggle(btn.dataset.option);panelView(type)
     panel.querySelector('[data-option="'+btn.dataset.option+'"]').focus({preventScroll:true})
+  }
+  if(type==='stars'){
+    function flip(delta){
+      const pageCount=reviewPages.length
+      panelView('stars',(reviewIndex+delta+pageCount)%pageCount)
+      byId(delta<0?'reviewPrev':'reviewNext').focus({preventScroll:true})
+    }
+    byId('reviewPrev').onclick=()=>flip(-1)
+    byId('reviewNext').onclick=()=>flip(1)
   }
   for(const btn of panel.querySelectorAll('[data-review]'))btn.onclick=()=>{closePanel(false);openPage('read',btn.dataset.review)}
   panel.querySelector('.close').focus({preventScroll:true})
@@ -313,7 +365,7 @@ document.addEventListener('keydown',e=>{
     else if(mode!=='catalog')openPage('catalog')
   }
   if(e.key==='Tab'&&!overlay.hidden){
-    const buttons=[...panel.querySelectorAll('button')]
+    const buttons=[...panel.querySelectorAll('button:not(:disabled)')]
     const first=buttons[0],last=buttons.at(-1)
     if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}
     if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}

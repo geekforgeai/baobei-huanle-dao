@@ -3,12 +3,22 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright-core'
 
 const channel=process.env.CHANNEL||'chrome'
-const url=new URL('../传到iPad/魔法拼音书-6.6.4.2-九音试玩版.html',import.meta.url)
-const lessons={a:2,b:2,sh:3,ai:4,o:1,e:1,i:2,u:2,v:4}
+const url=new URL('../传到iPad/魔法拼音书-6.6.4.3-三十音试玩版.html',import.meta.url)
+const lessons={
+  a:2,b:2,sh:3,ai:4,o:1,e:1,i:2,u:2,v:4,
+  p:2,m:3,f:2,d:2,t:2,n:2,l:1,g:2,k:2,h:2,j:2,q:2,x:2,zh:3,ch:3,r:2,z:1,c:1,s:1,y:2,w:2
+}
+const ids=Object.keys(lessons)
+const selected=process.env.ONLY_UNITS?process.env.ONLY_UNITS.split(',').map(id=>id.trim()):ids
+assert.equal(ids.length,30)
+assert.equal(new Set(selected).size,selected.length,'Duplicate lesson in ONLY_UNITS')
+for(const id of selected)assert.ok(Object.hasOwn(lessons,id),'Unknown lesson in ONLY_UNITS: '+id)
 const landscape={width:1024,height:768},portrait={width:768,height:1024}
 const browser=await (channel==='webkit'?webkit.launch():chromium.launch({channel,headless:true}))
 try{
   const page=await browser.newPage({hasTouch:true,isMobile:true,offline:true,viewport:landscape})
+  // Some older tablet WebViews lack this helper. Exercise the fallback with real lessons.
+  if(process.env.NO_HAS_OWN)await page.addInitScript(()=>{Object.hasOwn=undefined})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{
@@ -69,16 +79,20 @@ try{
   await el(unit('a')).waitFor()
   await score(0)
   assert.equal(await el('#catalog .tile').count(),63)
-  assert.equal(await el('#catalog .tile.pending').count(),54)
-  assert.deepEqual(await el('#catalog .unit[data-unit]').evaluateAll(nodes=>nodes.map(el=>el.dataset.unit).sort()),Object.keys(lessons).sort())
+  assert.equal(await el('#catalog .tile.pending').count(),33)
+  assert.deepEqual(await el('#catalog .unit[data-unit]').evaluateAll(nodes=>nodes.map(el=>el.dataset.unit).sort()),[...ids].sort())
+  assert.equal(await el(unit('g')+' .letter').textContent(),'ɡ')
+  assert.equal(await el('#catalog .selected').getAttribute('data-unit'),'p')
   await fits('#catalog .unit,#resume')
   await tap('#sound')
   await tap('#resume')
   await el('#read').waitFor()
+  assert.equal(await el('#read .gem').first().textContent(),'p')
   await tap('#back')
   await score(0)
   let earned=0
-  for(const [id,n] of Object.entries(lessons)){
+  for(const id of selected){
+    const n=lessons[id]
     await tap(unit(id))
     await el('#read').waitFor()
     await fits('#listen,#join,.visual-word,.gem,.hero,.cue')
@@ -95,7 +109,7 @@ try{
 
     await tap(tab('write'))
     await el(pad).waitFor()
-    assert.equal(await el(stroke).count(),n)
+    assert.equal(await el(stroke).count(),n,id+' stroke count')
     if(id==='a'){
       await tap('#writeDemo')
       await el(pad+'[data-demo="true"]').waitFor()
@@ -125,7 +139,7 @@ try{
         await page.touchscreen.tap((left[0]+right[0])/2,left[1])
         assert.equal(await el(pad).getAttribute('data-stroke'),String(i),'ü needs two distinct dots in order')
       }
-      if(id==='i'||(id==='v'&&i>=2)){
+      if(id==='i'||id==='j'||(id==='v'&&i>=2)){
         assert.equal(next.length,1,'a single tap should be enough for each dot')
         await score(earned)
       }
@@ -135,15 +149,18 @@ try{
     await score(++earned)
     await tap('#writeReset')
     assert.equal(await el(pad).getAttribute('data-stroke'),'0')
-    if(id==='b'||id==='i'){
-      const lines=[await points(0),await points(1)]
+    if(id==='b'||id==='i'||id==='m'){
+      const lines=await Promise.all(Array.from({length:n},(_,index)=>points(index)))
       await tap('#writeMode')
       assert.ok(await el('#writeFinish').isDisabled())
       await draw(lines[0])
       await tap('#writeUndo')
       assert.ok(await el('#writeFinish').isDisabled())
-      await draw(lines[0])
-      await draw(lines[1])
+      for(const line of lines){
+        assert.ok(await el('#writeFinish').isDisabled(),id+' needs all strokes')
+        await draw(line)
+      }
+      assert.ok(await el('#writeFinish').isEnabled(),id+' can finish after all strokes')
       await tap('#writeFinish')
       await el(pad+'[data-mode="free"][data-done="true"]').waitFor()
       await score(earned)
@@ -159,6 +176,8 @@ try{
       assert.equal(keys.length,4)
       assert.equal(new Set(keys).size,4)
       assert.ok(keys.includes(id))
+      if(id==='y')assert.ok(!keys.includes('i'))
+      if(id==='w')assert.ok(!keys.includes('u'))
       assert.notEqual(keys.indexOf(id),previous)
       previous=keys.indexOf(id)
       await fits(asking+' button[data-sound]')
@@ -177,7 +196,8 @@ try{
     await score(++earned)
     await tap('#back')
     await el(unit(id)).waitFor()
-    if(id==='o'){
+    assert.equal(await el(unit(id)+' .rating .on').count(),3,id+' catalog stars')
+    if(id==='o'&&await el(unit('e')+' .rating .on').count()===0){
       assert.equal(await el('#catalog .selected').getAttribute('data-unit'),'e')
       await tap('#resume')
       assert.equal(await el('#read .hero').getAttribute('aria-label'),'听 e 的发音')
@@ -186,18 +206,44 @@ try{
     console.log(channel,id,'read, trace, retry and replay OK, stars',earned)
   }
   await page.reload({timeout:20000})
-  assert.equal(earned,27)
+  assert.equal(earned,3*selected.length)
   await score(earned)
+  assert.equal(await el('#catalog .unit .rating .on').count(),earned)
+  const current=await el('#catalog .selected').getAttribute('data-unit')
   await tap('#stars')
-  assert.equal(await el('[data-review]').count(),9)
-  await fits('[data-review]')
-  await tap('[data-review=v]')
+  const reviews='[data-review]:visible'
+  const reviewIds=()=>el(reviews).evaluateAll(nodes=>nodes.map(node=>node.dataset.review))
+  assert.ok((await reviewIds()).includes(current),'Review must open on the selected lesson')
+  // Check every page, including the final partial page, from any starting page.
+  const seen=new Set()
+  let direction='#reviewNext'
+  for(let step=0;step<ids.length*2;step++){
+    const group=await reviewIds()
+    assert.ok(group.length>0&&group.length<=12,'Review page size')
+    assert.equal(new Set(group).size,group.length)
+    await fits(reviews)
+    for(const id of group)seen.add(id)
+    if(seen.size===ids.length)break
+    if(!await el(direction).isVisible()||await el(direction).isDisabled())direction='#reviewPrev'
+    await tap(direction)
+    assert.notDeepEqual(await reviewIds(),group,'Review page should change')
+  }
+  assert.deepEqual([...seen].sort(),[...ids].sort())
+  // Exercise the reverse navigation too if pagination wraps.
+  if(direction==='#reviewNext'&&await el('#reviewPrev').isEnabled()&&await el('#reviewPrev').isVisible()){
+    const group=await reviewIds()
+    await tap('#reviewPrev')
+    assert.notDeepEqual(await reviewIds(),group)
+  }
+  const review=(await reviewIds()).at(-1)
+  const expectedGlyph=await el(unit(review)+' .letter').textContent()
+  await tap('[data-review="'+review+'"]:visible')
   await el('#read').waitFor()
-  assert.ok((await el('.hero').getAttribute('aria-label')).includes('ü'))
+  assert.ok((await el('.hero').getAttribute('aria-label')).includes(expectedGlyph))
   await tap('#back')
   await score(earned)
   assert.deepEqual(errors,[])
-  console.log(channel,'offline file, rotation, review and 27 saved stars OK')
+  console.log(channel,'offline file, rotation, paged review and',earned,'saved stars OK')
 }finally{
   await browser.close()
 }

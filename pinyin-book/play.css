@@ -4,8 +4,8 @@
   touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
 }
 #play .pick .balloon{left:0;top:0;width:177px;height:auto;pointer-events:none;overflow:visible}
-#play .vowel path{fill:none;stroke-width:15;stroke-linecap:round}
-#play .vowel circle{stroke:none}
+#play .letter-stroke path,#play .letter-stroke .bowl{fill:none;stroke-width:15;stroke-linecap:round}
+#play .letter-stroke circle:not(.bowl){stroke:none}
 #play .pick:focus-visible{outline:5px dashed #247bbb;outline-offset:5px}
 #play .pick:active .balloon{filter:brightness(1.08) drop-shadow(1px 4px 3px #64272129)}
 #play .pick.retry .balloon{opacity:.63}
@@ -15,6 +15,7 @@
 #play .air .cta.reading{box-shadow:inset 0 4px 4px #ffffff99,0 5px var(--deep),0 0 0 8px #ffdc578c,0 10px 12px #64472430}
 #play .air .teach{line-height:1.12}
 #play .air .teach .syll{vertical-align:-2px}
+#play .shape-tip{display:inline-block;margin-left:14px;padding:7px 14px 9px;border-radius:22px;font-size:28px;background:#fff2bf;color:#89400c;box-shadow:inset 0 0 0 2px #ffcd68,0 3px 0 #ffda92}
 #play .burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #play .victory{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:423px;font-size:37px}
 #play .victory>svg,#play .burst>svg{filter:drop-shadow(0 6px 6px #aa47063e)}

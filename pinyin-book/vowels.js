@@ -1,6 +1,6 @@
 'use strict'
 // Paths keep the dot of i and the pair of dots on ü independent of device fonts.
-window.vowelArt=function(id,glyph,cue,twinkle){
+window.lessonArt=function(id,glyph,cue,twinkle){
   const stem='M56 87V166C56 218 134 221 178 176 M178 87V203'
   const shapes={
     o:['M117 62C24 62 19 207 116 207C211 207 212 62 117 62Z','M57 105Q70 71 106 69','#ff9933','#ea4902','#ba2900'],
@@ -9,13 +9,15 @@ window.vowelArt=function(id,glyph,cue,twinkle){
     u:[stem,'M48 84v39M170 84v25','#b688ff','#8c43fa','#5720b5'],
     v:[stem+' M75 22v1 M157 22v1','M67 18l2 -3M149 18l2 -3M48 88v35M170 88v24','#37dfb9','#08b599','#00866a']
   }
-  const [path,glints,top,main,base]=shapes[id]
-  const letter=`<svg class="glyph jelly" viewBox="-5 -10 249 255" aria-hidden="true">
+  const design=window.initialShape(id)
+  const [path,glints,top,main,base]=shapes[id]||design.paint
+  const view=design?.view||'-5 -10 249 255'
+  const letter=`<svg class="glyph jelly" viewBox="${view}" aria-hidden="true">
    <defs>
      <linearGradient id="bodyPaint" x1="0" y1="0" x2="30" y2="220" gradientUnits="userSpaceOnUse">
       <stop stop-color="${top}"/><stop offset=".54" stop-color="${main}"/><stop offset="1" stop-color="${base}"/>
      </linearGradient>
-     <filter id="softGloss" filterUnits="userSpaceOnUse" x="-30" y="-30" width="300" height="300"><feGaussianBlur stdDeviation="4"/></filter>
+     <filter id="softGloss" filterUnits="userSpaceOnUse" x="-55" y="-55" width="510" height="405"><feGaussianBlur stdDeviation="4"/></filter>
      <path id="shape" d="${path}"/>
    </defs>
    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -35,7 +37,7 @@ window.vowelArt=function(id,glyph,cue,twinkle){
       ${twinkle(5,177,22)}${twinkle(231,51,18)}${twinkle(213,255,20)}
     </button>
     <button class="cue" aria-label="听例词，${cue}">
-      <span class="shade"></span><i aria-hidden="true" class="toy character"></i>
+      <span class="shade"></span>${id==='q'?'<span class="seven-balls" aria-hidden="true">'+'<i></i>'.repeat(7)+'</span>':'<i aria-hidden="true" class="toy character"></i>'}
       <span class="cue-label"><svg width="23" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2 8H6L13 3V21L6 16H2Z"/><path d="M16 8Q21 12 16 16M19 4Q27 12 19 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>${cue}</span>
       ${twinkle(252,47,21)}
     </button>

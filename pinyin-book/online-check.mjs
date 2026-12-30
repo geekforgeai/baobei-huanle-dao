@@ -10,7 +10,7 @@ const pages=new Map()
 // To test the next book without overwriting the published site, use the offline
 // handoff with the same home link that bundle.mjs adds for hosting.
 const preview=process.argv.includes('--preview')?
-  readFileSync(new URL('../传到iPad/魔法拼音书-6.6.4.2-九音试玩版.html',import.meta.url),'utf8')
+  readFileSync(new URL('../传到iPad/魔法拼音书-6.6.4.3-三十音试玩版.html',import.meta.url),'utf8')
     .replace('<head>','<head>\n<meta name="island-home" content="../">'):null
 for(const [folder,prefix] of sites){
   for(const path of ['','pinyin-book/']){
@@ -66,17 +66,21 @@ try{
       await tap('#pyMagicBook')
       await el('#catalog .unit').first().waitFor()
       assert.equal(await el('#catalog .tile').count(),63,label)
-      assert.equal(await el('#catalog .tile.pending').count(),54,label)
-      await checkHits('#catalog [data-unit]',9)
+      assert.equal(await el('#catalog .tile.pending').count(),33,label)
+      await checkHits('#catalog [data-unit]',30)
       await checkHits('#resume',1)
       assert.equal(new URL(page.url()).pathname.replace(/index\.html$/,''),prefix+'pinyin-book/',label)
       await tap('#settings')
       await tap('#bookHelp')
       await tap('#gotIt')
-      await tap('[data-unit="v"]')
-      await checkHits('#read .cue',1)
-      await checkHits('#read .gem',3)
-      await tap('#back')
+      for(const id of ['v','g','zh']){
+        await tap('[data-unit="'+id+'"]')
+        await checkHits('#read .cue',1)
+        await checkHits('#read .gem',3)
+        await checkHits('#read .visual-word',1)
+        if(id==='g')assert.equal(await el('#read .gem').first().textContent(),'ɡ')
+        await tap('#back')
+      }
       await tap('[data-unit="sh"]')
       await checkHits('#listen',1)
       await tap('#listen')

@@ -10,22 +10,68 @@ window.mountBookPlay = function mountBookPlay(root,api){
     u:[['o','e','i','u'],['u','v','o','a'],['u','v','i','e']],
     v:[['a','v','e','o'],['v','u','e','a'],['v','u','i','o']],
     b:[['p','b','d','q'],['b','p','m','f'],['b','d','p','q']],
+    // Start with familiar shapes, then introduce similar sounds and letters.
+    p:[['m','f','p','s'],['p','b','f','m'],['p','q','b','d']],
+    m:[['m','s','t','p'],['m','b','p','f'],['m','n','h','w']],
+    f:[['b','m','s','f'],['f','p','m','b'],['f','t','h','l']],
+    d:[['f','d','s','m'],['d','t','n','l'],['d','b','q','p']],
+    t:[['m','s','d','t'],['t','d','l','n'],['t','f','l','j']],
+    n:[['s','b','n','t'],['n','l','t','d'],['n','m','h','l']],
+    l:[['l','d','s','m'],['l','n','d','t'],['l','i','j','t']],
+    g:[['m','g','l','x'],['g','k','h','d'],['g','q','p','d']],
+    k:[['b','m','t','k'],['k','g','h','t'],['k','x','h','l']],
+    h:[['h','s','q','t'],['h','g','k','f'],['h','n','m','k']],
+    j:[['x','b','j','s'],['j','q','x','g'],['j','i','l','y']],
+    q:[['f','q','x','m'],['q','j','x','g'],['q','p','d','b']],
+    x:[['j','m','d','x'],['x','j','q','s'],['x','k','y','s']],
+    zh:[['zh','m','b','t'],['zh','z','h','r'],['zh','ch','sh','z']],
+    ch:[['s','f','ch','b'],['ch','c','h','x'],['ch','zh','sh','c']],
     sh:[['zh','ch','sh','s'],['sh','s','h','x'],['sh','ch','zh','s']],
+    r:[['d','r','x','m'],['r','zh','ch','sh'],['r','n','l','h']],
+    z:[['t','m','f','z'],['z','c','s','x'],['z','zh','ch','sh']],
+    c:[['c','b','t','j'],['c','z','s','x'],['c','ch','s','sh']],
+    s:[['b','x','s','n'],['s','z','c','x'],['s','sh','z','zh']],
+    // y/i and w/u sound alike in isolation. Don't require an audible distinction.
+    y:[['t','y','m','d'],['y','w','j','l'],['y','j','x','v']],
+    w:[['r','b','s','w'],['w','y','m','v'],['w','m','x','y']],
     ai:[['ao','ei','ui','ai'],['ai','a','i','an'],['ai','ei','ie','iu']]
   }
-  const glyph=s=>s==='v'?'ü':s.replaceAll('a','ɑ')
-  const dotTips={i:'头上有一个点',u:'头上没有点',v:'头上有两个点'}
+  const glyph=s=>s==='v'?'ü':s==='g'?'ɡ':s.replaceAll('a','ɑ')
+  const tips={
+    i:'头上有一个点',u:'头上没有点',v:'头上有两个点',
+    b:'右下有个圆肚皮',p:'右上有个圆肚皮',m:'并排两个小门洞',f:'小伞把朝上',
+    d:'左下有个圆肚皮',t:'小伞把朝下',n:'一个矮矮的小门洞',l:'长长一竖没有点',
+    g:'圆圈下有小弯钩',k:'一竖旁边两条斜线',h:'小门左边的竖很高',
+    j:'上面一点下面弯',q:'左上有个圆肚皮',x:'两条斜线打个叉',
+    zh:'先找 z，再找 h',ch:'先找 c，再找 h',sh:'先找 s，再找 h',r:'小芽向右弯',
+    z:'像个小闪电',c:'半圆开口朝右',s:'像条弯弯的小蛇',
+    y:'小树杈有长尾巴',w:'下面有两个尖尖'
+  }
+  // A fixed upright skeleton keeps the distinctions clear across fonts:
+  // l and i, j and i, single-storey ɡ and q, and the b/d/p/q family.
+  const stems={
+    i:'M92 73V119',l:'M92 46V119',j:'M100 73V116Q100 137 79 137',
+    u:'M69 73V100C69 130 115 127 115 100M115 73V119',
+    g:'M116 60V111Q116 144 74 132 M116 82a24 24 0 1 0 -48 0a24 24 0 1 0 48 0'
+  }
+  const dots={i:[92],j:[100],v:[75,109]}
   function label(key,t){
-    // Draw the same u stem for both sounds, with distinct dots even at phone size.
-    if(key in dotTips){
-      const stem=key==='i'?'M92 73V119':'M69 73V100C69 130 115 127 115 100M115 73V119'
-      const dots=key==='i'?[92]:key==='v'?[75,109]:[]
-      return `<g class="bounce vowel"><title>${t}</title>
-        <path d="${stem}"/>${dots.map(x=>`<circle cx="${x}" cy="46" r="9"/>`).join('')}
+    let stem=key==='v'?stems.u:stems[key],bowl=0
+    if(['b','d','p','q'].includes(key)){
+      const x=key==='b'||key==='p'?68:116
+      const low=key==='b'||key==='d'
+      stem=`M${x} ${low?'42V119':'57V134'}`
+      bowl=low?95:81
+    }
+    if(stem){
+      const isVowel=['i','u','v'].includes(key)
+      return `<g class="bounce letter-stroke${isVowel?' vowel':''}"><title>${t}</title>
+        <path d="${stem}"/>${bowl?`<circle class="bowl" cx="92" cy="${bowl}" r="24"/>`:''}
+        ${(dots[key]||[]).map(x=>`<circle cx="${x}" cy="46" r="9"/>`).join('')}
       </g>`
     }
     const size=t.length>1?70:101
-    const y=/[pq]/.test(t)?109:t.length>1?114:124
+    const y=t==='y'?109:t.length>1?114:124
     return `<text class="bounce" x="92" y="${y}" style="font-size:${size}px">${t}</text>`
   }
   // Keep the tap surfaces still while their illustrations float.
@@ -93,7 +139,7 @@ window.mountBookPlay = function mountBookPlay(root,api){
     repeat.classList.remove('reading')
   }
   function guide(){
-    const tip=attempts>=2&&dotTips[id]?'，'+dotTips[id]:''
+    const tip=attempts>=2&&tips[id]?'<span class="shape-tip">'+tips[id]+'</span>':''
     hint.innerHTML='找一找　<span class="syll">'+api.glyph+'</span>'+tip
   }
   async function prompt(retry=false){
