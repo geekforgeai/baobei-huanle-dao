@@ -42,18 +42,16 @@ try{
     const hits=await page.evaluate(()=>{
       const box=document.getElementById('map').getBoundingClientRect()
       const points=[[845,547],[1160,549],[1220,624],[420,599],[299,535],[724,543],[1200,554],[340,844],[1130,849],
-        [632,678],[727,647],[812,670],[717,757],[728,850],[845,818],[428,516],[127,183],[1296,187],[1386,186]]
-      if(box.width<750){
-        // Small screens group both controls in a single larger pill.
-        const step=Math.max(44,box.width*.0725)
-        points.splice(-2,2,...[1.5,.5].map(n=>[1448*(.99-n*step/box.width),180]))
-      }
-      return points.map(([x,y])=>{
-        const button=document.elementFromPoint(box.x+box.width*x/1448,box.y+box.height*y/1086)?.closest('button')
-        return button?.id || button?.ariaLabel
+        [632,678],[727,647],[812,670],[717,757],[728,850],[845,818],[428,516]]
+      const at=(x,y)=>document.elementFromPoint(x,y)?.closest('button')
+      const doors=points.map(([x,y])=>at(box.x+box.width*x/1448,box.y+box.height*y/1086))
+      const tools=Array.from(document.querySelectorAll('.tools button'),button=>{
+        const r=button.getBoundingClientRect()
+        return at(r.left+r.width/2,r.top+r.height/2)
       })
+      return [...doors,...tools].map(b=>b?.id||b?.ariaLabel)
     })
-    assert.deepEqual(hits,[regions[1],regions[2],regions[4],regions[3],...regions,...Array(6).fill('openPinyin'),regions[0],'stars','sound','settings'])
+    assert.deepEqual(hits,[regions[1],regions[2],regions[4],regions[3],...regions,...Array(6).fill('openPinyin'),regions[0],'stars','favorites','recent','sound','settings'])
     await click('#openPinyin')
     assert.equal(await page.isVisible('#pinyinHub'),true)
     await click('#pyBack')

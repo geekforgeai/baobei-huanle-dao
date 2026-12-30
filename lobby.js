@@ -36,6 +36,8 @@
     mute:'<path fill="currentColor" stroke-width="1.4" d="M3 9v6h4l5 4V5L7 9Z"/><path d="m16 10 5 5m0-5-5 5"/>',
     star:'<path d="M10.7 3q1.3-2.8 2.6 0l2.3 4.8 5.2.7q3 .3.8 2.5l-3.8 3.7.9 5.1q.5 3-2.1 1.6L12 19l-4.6 2.4q-2.6 1.4-2.1-1.6l.9-5.1L2.4 11Q.2 8.8 3.2 8.5l5.2-.7Z" stroke-width="1.6"/>',
     gear:'<path stroke-width="4.2" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="6.2" stroke-width="4.2"/>',
+    heart:'<path d="M12 21C9 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 11-10 13Z" stroke-width="2.2"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
     play:'<path fill="currentColor" stroke-width="2" d="M7 4q-1 0-1 2v12q0 3 3 1.5L19 13q1.5-1 0-2L9 4.5Z"/>',
     again:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
     bulb:'<path d="M8.5 16C8.5 13 5 13 5 8a7 7 0 0 1 14 0c0 5-3.5 5-3.5 8Z" fill="#ffdd52" stroke-width="2.2"/><path d="M10 20h4m-3 2h2" stroke-width="2"/>',
@@ -70,6 +72,53 @@
   const passed=(id,level)=>typeof id==='number'?badges.has(id+'-'+level):extras.passed(id,level)
   const cardId=s=>/^\d+$/.test(s)?Number(s):s
   const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  // The device keeps references to games, never copies of remote content.
+  // Retain IDs from unavailable catalogues so a returning game keeps its heart.
+  const libraryKey='happy-island.library.v1'
+  const validId=id=>Number.isInteger(id)&&id>=0&&id<cards.length||typeof id==='string'&&/^[a-z][a-z0-9-]{0,47}$/.test(id)
+  const ids=list=>Array.isArray(list)?[...new Set(list.filter(validId))]:[]
+  function readLibrary(){
+    try{
+      const state=JSON.parse(localStorage.getItem(libraryKey)||'{}')
+      return {favorites:ids(state?.favorites),recent:ids(state?.recent).slice(0,6)}
+    }catch{return {favorites:[],recent:[]}}
+  }
+  let library=readLibrary()
+  function saveLibrary(){
+    try{localStorage.setItem(libraryKey,JSON.stringify(library))}
+    catch{note('这次先帮你记着，关掉网页后可能会忘记哦。')}
+  }
+  function started(id){
+    if(library.recent[0]===id)return
+    library.recent=[id,...library.recent.filter(i=>i!==id)].slice(0,6)
+    saveLibrary()
+  }
+  const newIds=()=>extras.ids().filter(id=>!discovered(id))
+  function showGift(){
+    const count=newIds().length
+    $('newGames').hidden=count===0
+    $('newGames').setAttribute('aria-label','新游戏，'+count+'款')
+    $('newCount').textContent=count
+    $('newCount').toggleAttribute('data-wide',count>9)
+  }
+  function updateHeart(id){
+    const button=$('favoriteToggle'),on=library.favorites.includes(id)
+    button.setAttribute('aria-pressed',String(on))
+    button.innerHTML=icon('heart')+(on?'已收藏':'收藏')
+  }
+  const shelves={
+    favorites:['我的收藏','#b4345d','#ffe0ea','heart','在游戏卡片上点一下爱心，就能在这里找到它。'],
+    recent:['最近玩过','#087d83','#cef5f0','clock','去小岛玩一局吧！玩过的游戏会出现在这里。'],
+    newGames:['新游戏','#ac4e13','#ffeab1','star','新游戏都找到啦！下次可以去乐园里找它们。']
+  }
+  function shelf(type){
+    const [,color,pale,mark,empty]=shelves[type]
+    const list=type==='newGames'?newIds():library[type].filter(id=>typeof id==='number'||extras.entries.has(id))
+    const message=type!=='newGames'&&library[type].length?'有些游戏暂时打不开，等连上游戏库再来看看吧！':empty
+    const html=list.length?'<div class="shelf">'+cardGrid(list,list.length>6)+'</div>':
+      '<div class="empty-shelf">'+icon(mark)+'<p>'+message+'</p><button id="visitIsland" class="lozenge go">去小岛逛逛</button></div>'
+    return {title:shelves[type][0],color,pale,html}
+  }
   function stats(){
     const {found,won}=extras.counts()
     const total=cards.length+extras.entries.size
@@ -207,9 +256,12 @@
   function sync(){
     const {found,won,total}=stats()
     $('count').textContent=found
+    $('count').toggleAttribute('data-wide',found>9)
+    showGift()
     $('stars').setAttribute('aria-label','我的星星，探索'+found+'颗，共'+total+'颗，通关'+won+'颗，共'+total*3+'颗')
     sounds.setAttribute('aria-pressed',String(prefs.sound))
-    sounds.innerHTML=icon(prefs.sound?'audio':'mute')
+    sounds.querySelector('.mute')?.remove()
+    if(!prefs.sound)sounds.insertAdjacentHTML('beforeend',icon('mute'))
     sounds.title=prefs.sound?'关闭声音':'打开声音'
     $('quick').querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('found',discovered(cardId(el.dataset.card))))
     document.body.classList.toggle('still',!prefs.motion)
@@ -258,7 +310,7 @@
     })
     return '<div class="deck '+(compact?'small':'')+'" style="--cols:'+(list.length===4?4:Math.min(3,list.length))+'">'+tiles.join('')+'</div>'
   }
-  const games=window.setupGames({icon,prefs,speak,quiet,pop,sfx,mute,home,passed,
+  const games=window.setupGames({icon,prefs,speak,quiet,pop,sfx,mute,home,passed,started,
     extraVoice:id=>extras.entries.get(id)?.winVoice,
     completed(id,level){
       if(extras.entries.has(id)){extras.record(id,level);return}
@@ -283,7 +335,9 @@
     const area=(item?places[extras.areas.indexOf(item.area)]:places.find(z=>z.games.includes(id)))||{color:'#157ba4',pale:'#d4f8ff'}
     let title,html,words,color='#216ba8',pale='#d9f5ff'
     let earned=false
-    if(type==='area'){
+    if(shelves[type]){
+      ;({title,color,pale,html}=shelf(type))
+    }else if(type==='area'){
       const z=places[id]||{name:'更多拼音游戏',color:'#157ba4',pale:'#d4f8ff',games:[]}
       title=z.name;words=places[id]?'land'+id:null
       color=z.color;pale=z.pale
@@ -300,7 +354,7 @@
       }
       const read=words&&prefs.voice&&prefs.sound?'<button class="read" id="repeat">'+icon('audio')+'听一听</button>':''
       const play=!!window.islandGames[id]
-      html='<div class="story'+(play?' playable':'')+'"><div class="picture">'+toy(id)+'<div class="award">'+icon('star')+(earned?'发现新星星！':'已经点亮')+'</div></div>'+
+      html='<div class="story'+(play?' playable':'')+'"><div class="picture">'+toy(id)+'<div class="picture-info"><div class="award">'+icon('star')+(earned?'发现新星星！':'已经点亮')+'</div><button id="favoriteToggle"></button></div></div>'+
         '<div class="instructions">'+(play?'<p>'+rule+'</p>'+games.picker(id,selected[id]||0,read):
           '<b>玩法预告</b><p>'+rule+'</p><b>现在一起玩</b><p>'+together+'</p>'+read)+'</div></div>'
     }else if(type==='book'){
@@ -325,6 +379,16 @@
     extras.clear(sheet)
     sheet.innerHTML=html
     if(type==='prefs')window.mountIslandBackup($('backup'))
+    if($('visitIsland'))$('visitIsland').onclick=()=>home(true)
+    if($('favoriteToggle')){
+      updateHeart(id)
+      $('favoriteToggle').onclick=()=>{
+        const list=library.favorites
+        library.favorites=list.includes(id)?list.filter(i=>i!==id):[id,...list]
+        updateHeart(id)
+        saveLibrary()
+      }
+    }
     paintToys(sheet);extras.paint(sheet);sync()
     popup.scrollTop=0
     const focus=returnTo!=null?sheet.querySelector('[data-card="'+returnTo+'"]'):null
@@ -404,8 +468,7 @@
   }
   places.forEach(addDoor)
   addDoor(magicBook)
-  $('stars').insertAdjacentHTML('afterbegin',icon('star'))
-  $('settings').innerHTML=icon('gear')
+  for(const type of Object.keys(shelves))$(type).onclick=()=>show({type})
   $('welcome').onclick=()=>speak('welcome',true)
   $('stars').onclick=()=>show({type:'book'})
   sounds.onclick=mute
@@ -419,16 +482,29 @@
   }
   indexCards()
   $('morePinyin').onclick=()=>show({type:'area',id:5})
+  function refreshList(){
+    const focus=document.activeElement?.dataset.card
+    const position=popup.scrollTop
+    show(current,false,focus)
+    popup.scrollTop=position
+  }
   extras.load().then(added=>{
     if(!added)return
     $('morePinyin').hidden=extras.ids('pinyin').length===0
     indexCards()
-    if(current?.type==='area'||current?.type==='book'){
-      const focus=document.activeElement?.dataset.card
-      const position=popup.scrollTop
-      show(current,false,focus)
-      popup.scrollTop=position
-    }else sync()
+    if(current?.type==='area'||current?.type==='book'||shelves[current?.type])refreshList()
+    else sync()
+  })
+  window.addEventListener('storage',e=>{
+    if(e.key===extras.storageKey){
+      extras.refresh()
+      if(current?.type==='newGames')refreshList()
+      else sync()
+    }else if(e.key===libraryKey){
+      library=readLibrary()
+      if(current?.type==='favorites'||current?.type==='recent')refreshList()
+      else if(current?.type==='card')updateHeart(current.id)
+    }
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();sync()})
   window.addEventListener('pagehide',quiet)

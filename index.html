@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#69c5f8">
   <meta name="island-catalog" content="docs/games/catalog.json">
-  <title>宝贝欢乐岛 6.2 · 亲子游戏大厅</title>
+  <title>宝贝欢乐岛 6.5 · 亲子游戏大厅</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="island.css">
   <link rel="stylesheet" href="games.css">
@@ -34,6 +34,15 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <!-- Each control has its own hit area. The illustrated UI shares one texture. -->
+    <image id="lobbySprite" href="lobby-ui.png" width="1448" height="1086"/>
+    <clipPath id="parcelOutline">
+      <path d="M1274 972Q1268 968 1274 951Q1275 939 1290 938C1279 925 1294 898 1311 899Q1329 898 1336 921L1346 925Q1354 915 1367 912C1365 931 1374 942 1394 942L1393 950Q1414 949 1404 982L1399 986L1393 1010L1270 1010Z"/>
+    </clipPath>
+    <clipPath id="parcelLabel"><rect x="1247" y="1004" width="160" height="55" rx="27"/></clipPath>
+    <clipPath id="starOutline">
+      <rect x="23" y="19" width="129" height="53" rx="27"/><circle cx="59" cy="30" r="17"/>
+    </clipPath>
     <linearGradient id="giftGold" x2=".27" y2="1">
       <stop stop-color="#fff79f"/><stop offset=".44" stop-color="#ffcb36"/><stop offset="1" stop-color="#f08a12"/>
     </linearGradient>
@@ -64,13 +73,48 @@
   <div class="map" id="map">
     <img id="art" src="island.png" width="1448" height="1086" draggable="false" alt="宝贝欢乐岛，和家人一起探索六大乐园">
     <canvas hidden id="life" width="1448" height="1086" aria-hidden="true"></canvas>
+    <svg class="sky" viewBox="0 97 1448 138" aria-hidden="true"><use href="#lobbySprite"/></svg>
     <div id="lands" aria-label="六大乐园" role="group"></div>
     <button id="welcome" aria-label="听小岛姐姐打招呼" title="听小岛姐姐打招呼"></button>
     <div class="tools">
-      <button id="stars" aria-label="我的星星"><span id="count">0</span></button>
-      <button id="sound" aria-label="声音" aria-pressed="true"></button>
-      <button id="settings" aria-label="设置"></button>
+      <button id="stars" aria-label="我的星星">
+        <svg viewBox="23 13 129 59" aria-hidden="true"><use href="#lobbySprite" clip-path="url(#starOutline)"/></svg>
+        <span id="count">0</span>
+      </button>
+      <button id="favorites" aria-label="我的收藏">
+        <svg viewBox="173 17 212 55" aria-hidden="true"><use href="#lobbySprite"/></svg>
+      </button>
+      <button id="recent" aria-label="最近玩过">
+        <svg viewBox="405 17 214 54" aria-hidden="true"><use href="#lobbySprite"/></svg>
+      </button>
+      <button id="sound" aria-label="声音" aria-pressed="true">
+        <svg viewBox="1274 13 64 63" aria-hidden="true"><use href="#lobbySprite"/></svg>
+      </button>
+      <button id="settings" aria-label="设置">
+        <svg viewBox="1361 13 65 63" aria-hidden="true"><use href="#lobbySprite"/></svg>
+      </button>
     </div>
+    <button id="newGames" aria-label="新游戏" hidden>
+      <svg viewBox="0 0 241 192" aria-hidden="true">
+        <g transform="translate(-1207 -888)">
+          <g class="wake" fill="none" stroke="#dcffff" stroke-width="3">
+            <ellipse cx="1323" cy="1044" rx="112" ry="19" opacity=".55"/>
+            <ellipse cx="1323" cy="1045" rx="96" ry="16" stroke-width="7" opacity=".6"/>
+          </g>
+        </g>
+        <g class="parcel"><use transform="translate(-1207 -888)" href="#lobbySprite" clip-path="url(#parcelOutline)"/></g>
+        <g transform="translate(-1207 -888)">
+          <g fill="#fffcd4" stroke="#ffa300" stroke-width="2" stroke-linejoin="round">
+            <path class="shine" d="M1264 928Q1267 943 1278 945Q1267 946 1265 962Q1262 947 1250 946Q1262 944 1264 928Z"/>
+            <path class="shine" d="M1423 956Q1426 969 1436 971Q1425 972 1423 985Q1421 973 1411 970Q1422 969 1423 956Z"/>
+            <path class="shine" d="M1410 996Q1411 1002 1416 1003Q1411 1004 1410 1010Q1409 1004 1404 1003Q1409 1001 1410 996Z"/>
+          </g>
+          <path class="wiggle" d="M1245 978Q1233 988 1241 999M1255 983Q1247 991 1252 997" fill="none" stroke="#ffdf47" stroke-width="5" stroke-linecap="round"/>
+          <use href="#lobbySprite" clip-path="url(#parcelLabel)"/>
+        </g>
+      </svg>
+      <span id="newCount"></span>
+    </button>
   </div>
   <section id="quick" class="quick" aria-label="全部玩法卡片"></section>
 </main>

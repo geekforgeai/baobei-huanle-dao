@@ -13,7 +13,7 @@ const pages=args.includes('--pages')
 const compact=pages||args.includes('--compact')
 const here=name=>new URL('./'+name,import.meta.url)
 const text=name=>readFileSync(here(name),'utf8')
-function embedded(name){
+function embedded(name,attr){
   const source=readFileSync(here(name))
   let bytes=source,ext='png'
   if(compact){
@@ -26,7 +26,7 @@ function embedded(name){
     }
     if(out.stdout.length<source.length){bytes=out.stdout;ext='webp'}
   }
-  return 'src="data:image/'+ext+';base64,'+bytes.toString('base64')+'"'
+  return attr+'="data:image/'+ext+';base64,'+bytes.toString('base64')+'"'
 }
 const source=text('index.html').replace(/\r\n/g,'\n')
 const catalogTags=source.match(/^ *<meta name="island-catalog" content="[^"]+">$/gm)
@@ -43,7 +43,7 @@ if(!hostedHere){
 const shared=source
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,name)=>'<style>\n'+text(name)+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>'<script>\n'+text(name)+'\n</script>')
-  .replace(/src="([^"/]+\.png)"/g,(_,name)=>embedded(name))
+  .replace(/(src|href)="([^"/]+\.png)"/g,(_,attr,name)=>embedded(name,attr))
 // Only the published build can fetch games. Local HTML also stays offline
 // when an iPad viewer serves it through a loopback web server.
 const page=shared.replace(catalogTag+'\n','')

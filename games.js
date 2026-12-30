@@ -97,6 +97,7 @@ window.setupGames = function setupGames(ui) {
     $('leaveGame').focus({preventScroll:true})
     const api={
       root:board,level,names,drawAnimal,animals:$('animals'),scenes:$('scenes'),adventures:$('adventures'),
+      started(){if(round===session)ui.started(id)},
       onSound(fn){session.soundChanged=fn;fn(ui.prefs.sound && ui.prefs.voice)},
       motion:()=>ui.prefs.motion,
       pop:ui.pop,sfx:ui.sfx,icon,quiet:ui.quiet,
@@ -134,7 +135,9 @@ window.setupGames = function setupGames(ui) {
       }
     }
     function mount(){
-      if(round===session)session.destroy=window.islandGames[id](api)
+      if(round!==session)return
+      session.destroy=window.islandGames[id](api)
+      if(typeof id==='number')api.started()
     }
     const images=id===3?[api.scenes,api.adventures]:id===1?[api.scenes]:[0,2,8,10,11,12,13].includes(id)?[api.animals]:[]
     const loading=images.filter(image=>!image.naturalWidth)

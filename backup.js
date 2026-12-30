@@ -1,9 +1,9 @@
 'use strict'
 ;(()=>{
-  // Only the four game records are included. Never enumerate other site data.
-  const names=['lobby','extras','race','art']
+  // Only game records, largest first when writing. Never enumerate other site data.
+  const names=['art','lobby','race','extras','library']
   const key=name=>'happy-island.'+name+'.v1'
-  const defaults={lobby:{},extras:{cards:[],badges:[]},race:{unlocked:[0],car:0},art:[]}
+  const defaults={lobby:{},extras:{cards:[],badges:[]},race:{unlocked:[0],car:0},art:[],library:{favorites:[],recent:[]}}
   const limit=12*1024*1024
   const pngPrefix='data:image/png;base64,'
   const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k)
@@ -12,6 +12,7 @@
   const car=n=>Number.isInteger(n)&&n>=0&&n<4
   const game=n=>Number.isInteger(n)&&n>=0&&n<18
   const extra=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{0,47}$/.test(s)
+  const maxFavorites=18+4096
   function check(ok){
     if(!ok)throw new Error('Invalid backup')
   }
@@ -34,6 +35,16 @@
     const all=unique([...cards,...earned])
     check(all.length<=count)
     return {cards:all,badges}
+  }
+  function cleanLibrary(library){
+    // Backups from before 6.5 have no library. Keep dormant extension IDs.
+    if(library===undefined)return defaults.library
+    check(record(library))
+    const list=(items,max)=>{
+      check(Array.isArray(items)&&items.length<=max&&items.every(id=>game(id)||extra(id)))
+      return unique(items)
+    }
+    return {favorites:list(library.favorites,maxFavorites),recent:list(library.recent,6)}
   }
   function validPicture(src){
     if(typeof src!=='string'||!src.startsWith(pngPrefix))return false
@@ -64,7 +75,8 @@
     const selected=fromFile?race.car:(race.car??0)
     check(car(selected)&&unlocked.includes(selected))
     check(Array.isArray(art)&&art.length<=6&&art.every(validPicture))
-    return {lobby:base,extras:progress(extras,true,fromFile),race:{unlocked,car:selected},art:unique(art)}
+    return {lobby:base,extras:progress(extras,true,fromFile),race:{unlocked,car:selected},
+      art:unique(art),library:cleanLibrary(data.library)}
   }
   function snapshot(){
     const raw={},data={}
@@ -95,15 +107,20 @@
       lobby:{...source.lobby,...stars(local.lobby,source.lobby)},
       extras:stars(local.extras,source.extras),
       race:{unlocked:add(local.race.unlocked,source.race.unlocked),car:source.race.car},
+      library:{
+        favorites:add(local.library.favorites,source.library.favorites),
+        recent:add(local.library.recent,source.library.recent).slice(0,6)
+      },
       art:art.slice(0,6)
     }
+    check(data.extras.cards.length<=4096&&data.library.favorites.length<=maxFavorites)
     return {data,skipped:art.length-data.art.length}
   }
   function apply(raw,data){
     const written=[]
     try{
       // The album is usually the largest record. Fail early if space is tight.
-      for(const name of ['art','lobby','race','extras']){
+      for(const name of names){
         const next=JSON.stringify(data[name])
         if(raw[name]===next)continue
         localStorage.setItem(key(name),next)
@@ -192,7 +209,7 @@
         current=snapshot()
         overview(current.data)
         exportBtn.disabled=importBtn.disabled=false
-        message('换设备或网址前，先导出到「文件」。备份只保存在本地。')
+        message('备份也包含收藏和最近玩过。换设备或网址前，先导出到「文件」。')
       }catch{
         current=null
         get('backupCaption').textContent=''
@@ -222,10 +239,9 @@
         if(!dlg.open)return
         current=snapshot()
         const {data,skipped}=merge(current.data,source)
-        check(data.extras.cards.length<=4096)
         pending=data
         overview(current.data,pending)
-        get('backupMerge').textContent='保留已有星星、赛车和画作。声音、讲解、动画和当前赛车按备份恢复。确认后会刷新大厅。'
+        get('backupMerge').textContent='保留已有星星、赛车、画作和收藏。最近玩过优先保留本机记录，最多 6 款。声音、讲解、动画和当前赛车按备份恢复。确认后会刷新大厅。'
         const warning=get('backupOverflow')
         warning.hidden=!skipped
         warning.textContent=skipped?'画册最多 6 幅。保留本机画作，将跳过 '+skipped+' 幅备份画作。':''

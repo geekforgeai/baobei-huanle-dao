@@ -17,13 +17,16 @@ window.setupIslandExtensions = function setupIslandExtensions(prefs,storageFaile
       cards.add(badge.slice(0,-2)); badges.add(badge)
     }
   }
-  try{merge()}catch{ /* Private browsing or invalid data. */ }
+  function refresh(){
+    try{merge()}catch{ /* Private browsing or invalid data. */ }
+  }
+  refresh()
   function record(id,level){
     if(!entries.has(id))return
     cards.add(id)
     if(level!==undefined)badges.add(id+':'+level)
     try{
-      try{merge()}catch{/* The next write repairs malformed data. */}
+      refresh()
       localStorage.setItem(storageKey,JSON.stringify({cards:[...cards],badges:[...badges]}))
     }catch{storageFailed()}
   }
@@ -143,6 +146,6 @@ window.setupIslandExtensions = function setupIslandExtensions(prefs,storageFaile
   function clear(root){
     if(observer)for(const el of root.querySelectorAll('[data-cover]'))observer.unobserve(el)
   }
-  return {load,entries,areas,ids,cards,passed,record,counts,paint,clear,
+  return {load,entries,areas,ids,cards,passed,record,counts,paint,clear,storageKey,refresh,
     voice:url=>download(url,'voice',2*1024*1024)}
 }

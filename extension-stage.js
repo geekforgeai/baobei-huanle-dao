@@ -5,24 +5,30 @@
   function client(){
     let port,setup,options,hint,onSound,onPause,started=false
     const send=(type,data={})=>port?.postMessage({type,...data})
-    function start(){
+    async function start(){
       if(!port||!setup||started)return
       started=true
       try{
-        send('ready')
-        setup({
+        // Keep startup hints and progress in order. A rejected setup must not
+        // mark a game as played, briefly show a broken frame or award a star.
+        let pending=[]
+        const notify=(type,data)=>pending?pending.push([type,data]):send(type,data)
+        await setup({
           level:options.level,
           motion:()=>options.motion,
           sound:()=>options.sound,
           voice:()=>options.voice,
           onSound(fn){onSound=fn;fn(options.sound)},
           onPause(fn){onPause=fn;fn(options.paused)},
-          hint(fn){hint=fn;send('hint')},
-          progress(done,total){send('progress',{done,total})},
-          say(text){send('say',{text})},
-          pop(){send('pop')},
-          win(text){send('win',{text})}
+          hint(fn){hint=fn;notify('hint')},
+          progress(done,total){notify('progress',{done,total})},
+          say(text){notify('say',{text})},
+          pop(){notify('pop')},
+          win(text){notify('win',{text})}
         })
+        send('ready')
+        for(const [type,data] of pending)send(type,data)
+        pending=null
       }catch{send('error')}
     }
     window.islandGame=Object.freeze({start(fn){
@@ -123,6 +129,7 @@
           if(data.type==='error')return failed()
           if(data.type==='ready'&&!run.ready){
             run.ready=true
+            api.started()
             clearTimeout(run.timer)
             root.querySelector('.extra-status')?.remove()
             frame.style.visibility=''

@@ -7,19 +7,21 @@ import {chromium,webkit} from 'playwright-core'
 const {CHANNEL='chrome',SOURCE}=process.env
 const url=new URL(SOURCE==='1'?'./index.html':'./宝贝欢乐岛.html',import.meta.url)
 const browser=await (CHANNEL==='webkit'?webkit.launch():chromium.launch({channel:CHANNEL}))
-const keys=['lobby','race','art','extras']
+const keys=['lobby','race','art','extras','library']
 const backupKey='happy-island'
 const keep='do-not-export-this-value'
 const downloaded={name:'save.json',mimeType:'application/json'}
 const source={
   lobby:{cards:[0,8,17],badges:['0-1','8-0','17-2'],sound:false,voice:false,motion:false},
   race:{unlocked:[0,2],car:2},
-  extras:{cards:['count-apples'],badges:['count-apples:0']}
+  extras:{cards:['count-apples'],badges:['count-apples:0']},
+  library:{favorites:[0,'count-apples',17],recent:['count-apples',17,8,0,4]}
 }
 const current={
   lobby:{cards:[0,6],badges:['0-1','6-0'],sound:true,voice:true,motion:true},
   race:{unlocked:[0,1],car:1},
-  extras:{cards:['old-game','count-apples'],badges:['old-game:0','count-apples:1']}
+  extras:{cards:['old-game','count-apples'],badges:['old-game:0','count-apples:1']},
+  library:{favorites:['old-game',0],recent:[6,'count-apples',0,'old-game']}
 }
 
 async function test(label,scenario){
@@ -49,10 +51,10 @@ async function test(label,scenario){
     await tap('#openBackup')
     await el('#backupDialog[open]').waitFor()
   }
-  async function preview(){
+  async function preview(file=downloaded){
     const [picker]=await Promise.all([p.waitForEvent('filechooser'),tap('#importSave')])
     assert.equal(await picker.element().getAttribute('id'),'saveFile')
-    await picker.setFiles(downloaded)
+    await picker.setFiles(file)
     await el('#backupPreview').waitFor()
     await el('#confirmImport:enabled').waitFor()
     const overflow=await el('#backupDialog').evaluate(d=>d.scrollWidth-d.clientWidth)
@@ -115,6 +117,18 @@ try{
     }
   })
 
+  await test('pre-6.5 backup preserves the local library',async({seed,read,open,preview,accept})=>{
+    const older={...backup}
+    delete older.library
+    await seed(current)
+    await open()
+    await preview({...downloaded,buffer:Buffer.from(JSON.stringify(older))})
+    await accept()
+    const result=await read()
+    assert.deepEqual(result.library,current.library)
+    assert(result.lobby.cards.includes(17))
+  })
+
   await test('preview, cancel, merge and restore after reload',async({p,el,tap,seed,read,open,preview,accept})=>{
     await seed(current)
     await p.setViewportSize({width:768,height:1024})
@@ -137,6 +151,8 @@ try{
     sameItems(result.art,drawings.slice(0,3))
     sameItems(result.extras.cards,['old-game','count-apples'])
     sameItems(result.extras.badges,['old-game:0','count-apples:0','count-apples:1'])
+    assert.deepEqual(result.library.favorites,['old-game',0,'count-apples',17])
+    assert.deepEqual(result.library.recent,[6,'count-apples',0,'old-game',17,8])
     assert.equal(await el('#sound').getAttribute('aria-pressed'),'false')
     await tap('#stars')
     assert.equal(await el('#sheet [data-card="17"] .lit').count(),1)
@@ -160,6 +176,11 @@ try{
       {...backup,format:'foreign'}, {...backup,lobby:{...source.lobby,badges:['18-3']}},
       {...backup,race:{unlocked:[0,1,99],car:1}},
       {...backup,extras:{cards:['bad/id'],badges:[]}},
+      {...backup,library:null},
+      {...backup,library:{favorites:['bad/id'],recent:[]}},
+      {...backup,library:{favorites:[18],recent:[]}},
+      {...backup,library:{favorites:[],recent:[0,1,2,3,4,5,6]}},
+      {...backup,library:{favorites:[],recent:['0']}},
       {...backup,art:['data:image/png;base64,AAAA']}]
     for(const item of invalid){
       await el('#saveFile').setInputFiles({...downloaded,
@@ -192,22 +213,22 @@ try{
     assert.deepEqual(await read(),{...current,lobby:changed})
   })
 
-  await test('quota error midway rolls back the entire import',async({p,tap,el,seed,read,open,preview})=>{
+  await test('quota error on library rolls back the entire import',async({p,tap,el,seed,read,open,preview})=>{
     await seed(current)
     await open()
     await preview()
     await p.evaluate(()=>{
       const write=Storage.prototype.setItem
-      window.savedWrites=0
+      window.libraryWrites=0
       Storage.prototype.setItem=function(key,value){
-        if(key.startsWith('happy-island.')&&++window.savedWrites===3)
+        if(key==='happy-island.library.v1'&&++window.libraryWrites===1)
           throw new DOMException('Space exhausted','QuotaExceededError')
         return write.call(this,key,value)
       }
     })
     await tap('#confirmImport')
     await el('#backupStatus[data-error="true"]').waitFor()
-    assert(await p.evaluate(()=>window.savedWrites>=3))
+    assert.equal(await p.evaluate(()=>window.libraryWrites),1)
     assert.deepEqual(await read(),current)
   })
 

@@ -21,7 +21,7 @@ for(const [,n] of entry.matchAll(/<(?:script src|link rel="stylesheet" href)="([
   assert(html.includes(normalize(readFileSync(local(n),'utf8')).trim()),'Outdated '+n)
 }
 const {CHANNEL='chrome',SHOTS}=process.env
-const dest=local('.review/final62/')
+const dest=local('.review/65/ipad/')
 mkdirSync(dest,{recursive:true})
 const browser=CHANNEL==='webkit'?await webkit.launch({headless:true}):await chromium.launch({headless:true,channel:CHANNEL})
 try{
@@ -43,7 +43,7 @@ try{
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   }
   await page.goto(url.href)
-  assert((await page.title()).includes('6.2'))
+  assert((await page.title()).includes('6.5'))
   assert.deepEqual(await page.evaluate(async()=>{
     await document.fonts.ready
     await Promise.all([...document.images].map(i=>i.decode()))
