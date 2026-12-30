@@ -4,6 +4,12 @@ window.setupPinyin = function setupPinyin(ui){
   const $=id=>document.getElementById(id)
   const home=$('home'), hub=$('pinyinHub'), image=$('pyArt'), doors=$('pyDoors')
   const sounds=$('pySound'), enter=$('openPinyin')
+  // The standalone lobby download has no adjacent book, even in a local viewer.
+  if(document.querySelector('meta[name="island-catalog"]')&&/^https?:$/.test(location.protocol)){
+    $('pyMagicBook').setAttribute('href','pinyin-book/')
+    $('pyMagicBook').hidden=false
+    $('pyMagicBook').addEventListener('click',()=>ui.quiet())
+  }
   const games=[
     ['拼音气球',12, 108,100,433,398, 190,409,311,86],
     ['拼音小火车',14, 555,158,539,343, 680,409,315,88],

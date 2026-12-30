@@ -11,7 +11,9 @@ const data=readFileSync(url)
 const published=readFileSync(online,'utf8')
 const tag=published.match(/^ *<meta name="island-catalog" content="(?:games\/|https:\/\/[^"]+\/)catalog\.json">\n/m)?.[0]
 assert(tag,'Missing online catalog')
-if(url!==online)assert.equal(published.replace(tag,'')===data.toString('utf8'),true,'Builds should differ only by the catalog tag')
+const webTitle='<title>宝贝欢乐岛 6.6.3 · 魔法拼音书试玩</title>'
+assert(published.includes(webTitle),'Missing book release title')
+if(url!==online)assert.equal(published.replace(tag,'').replace(webTitle,'<title>宝贝欢乐岛 6.5 · 亲子游戏大厅</title>')===data.toString('utf8'),true,'Builds should differ only by the catalog tag and release title')
 const normalize=s=>s.replace(/\r\n/g,'\n')
 const html=normalize(url===online?published.replace(tag,''):data.toString('utf8'))
 assert(!html.includes('<meta name="island-catalog"'))
@@ -43,7 +45,7 @@ try{
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   }
   await page.goto(url.href)
-  assert((await page.title()).includes('6.5'))
+  assert((await page.title()).includes(url===online?'6.6.3':'6.5'))
   assert.deepEqual(await page.evaluate(async()=>{
     await document.fonts.ready
     await Promise.all([...document.images].map(i=>i.decode()))

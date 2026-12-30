@@ -1,4 +1,6 @@
 * text=auto eol=lf
 *.png binary
 /docs/index.html -text -diff
+/docs/pinyin-book/index.html -text -diff
+/pinyin-book/audio.js text eol=lf -diff
 *-clips.js text eol=lf -diff

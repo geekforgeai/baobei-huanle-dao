@@ -1,0 +1,87 @@
+// Test the published pages at the Makers root and at the GitHub Pages project path.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {chromium,webkit} from 'playwright-core'
+
+const channel=process.env.CHANNEL||'chrome'
+const sites=[['dist','/'],['docs','/baobei-huanle-dao/']]
+const pages=new Map()
+for(const [folder,prefix] of sites){
+  for(const path of ['','pinyin-book/']){
+    pages.set(prefix+path,readFileSync(new URL('../'+folder+'/'+path+'index.html',import.meta.url)))
+  }
+}
+const server=createServer((req,res)=>{
+  const path=new URL(req.url,'http://localhost').pathname
+  const data=pages.get(path.replace(/index\.html$/,''))
+  if(!data)return res.writeHead(404).end()
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(data)
+})
+await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
+const origin='http://127.0.0.1:'+server.address().port
+let browser
+try{
+  browser=await (channel==='webkit'?webkit.launch():chromium.launch({channel,headless:true}))
+  for(const [folder,prefix] of sites){
+    for(const [width,height] of [[1024,768],[844,390],[390,844]]){
+      const label=[channel,folder,width+'x'+height].join(' ')
+      const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'})
+      const errors=[]
+      page.setDefaultTimeout(9000)
+      page.on('pageerror',e=>errors.push(e.message))
+      await page.route('**/*',route=>{
+        const url=new URL(route.request().url())
+        if(url.href==='https://games.zjxlink.cn/catalog.json'||url.href===origin+prefix+'games/catalog.json'){
+          return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{schema:1,games:[]}})
+        }
+        if(url.origin===origin||url.protocol==='data:'||url.protocol==='blob:')return route.continue()
+        errors.push('Unexpected request '+url.origin+url.pathname)
+        return route.abort()
+      })
+      const el=selector=>page.locator(selector)
+      const tap=selector=>el(selector).tap()
+      async function checkHits(selector,count){
+        await el(selector).first().waitFor()
+        assert.equal(await el(selector).count(),count,label+' '+selector)
+        const blocked=await el(selector).evaluateAll(nodes=>nodes.filter(node=>{
+          const r=node.getBoundingClientRect()
+          if(!r.width||!r.height||r.left< -1||r.top< -1||r.right>innerWidth+1||r.bottom>innerHeight+1)return true
+          const samples=node.id==='pyMagicBook'?[.25,.5,.75]:[.5]
+          return samples.some(x=>!node.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height/2)))
+        }).map(node=>node.id||node.getAttribute('aria-label')))
+        assert.deepEqual(blocked,[],label+' blocked or clipped '+selector)
+      }
+
+      await page.goto(origin+prefix)
+      await tap('#openPinyin')
+      await checkHits('.py-door',6)
+      await checkHits('#pyMagicBook',1)
+      if(process.env.SHOTS&&folder==='dist')await page.screenshot({path:'.review/663/'+channel+'-hub-'+width+'.png'})
+      await tap('#pyMagicBook')
+      await checkHits('#catalog [data-unit]',4)
+      assert.equal(new URL(page.url()).pathname.replace(/index\.html$/,''),prefix+'pinyin-book/',label)
+      await tap('#settings')
+      await tap('#bookHelp')
+      await tap('#gotIt')
+      await tap('[data-unit="sh"]')
+      await checkHits('#listen',1)
+      await tap('#listen')
+      await el('#listen.readDone').waitFor()
+      await tap('#back')
+      await el('#catalog').waitFor()
+      await tap('#back')
+      await el('#home').waitFor()
+      assert.equal(new URL(page.url()).pathname.replace(/index\.html$/,''),prefix,label)
+      await tap('#openPinyin')
+      await tap('.py-door[data-card="12"]')
+      await el('#popup[open] #startGame').waitFor()
+      assert.deepEqual(errors,[],label)
+      console.log(label,'book, read, return and original pinyin game card OK')
+      await page.close()
+    }
+  }
+}finally{
+  await browser?.close()
+  server.close()
+}

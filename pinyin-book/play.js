@@ -1,0 +1,191 @@
+'use strict'
+
+window.mountBookPlay = function mountBookPlay(root,api){
+  const {id,header,spark,icon,cloud,listen}=api
+  const decks={
+    a:[['a','o','e','i'],['a','u','v','o'],['a','ai','o','e']],
+    b:[['p','b','d','q'],['b','p','m','f'],['b','d','p','q']],
+    sh:[['zh','ch','sh','s'],['sh','s','h','x'],['sh','ch','zh','s']],
+    ai:[['ao','ei','ui','ai'],['ai','a','i','an'],['ai','ei','ie','iu']]
+  }
+  const glyph=s=>s==='v'?'ü':s.replaceAll('a','ɑ')
+  // Keep the tap surfaces still while their illustrations float.
+  const places=[
+    [42,0,-9,['#ffbeb9','#ff736f','#fa392e','#dd2030'],'Q90 198 93 204T95 223'],
+    [295,12,7,['#c3f6ff','#45cfff','#1298ff','#0570d5'],'Q80 204 95 218T103 238'],
+    [94,214,6,['#a8fdf6','#55e4b1','#11bc86','#099e62'],'Q110 206 92 220T71 239'],
+    [351,216,-7,['#f3c8ff','#cc91ff','#9f60f4','#8140dd'],'Q102 204 96 218T87 238']
+  ]
+  function balloon(key,index){
+    const [x,y,rotation,[lit,color,shade,dim],thread]=places[index]
+    const t=glyph(key)
+    const labelSize=t.length>1?70:101
+    const yText=/[pq]/.test(t)?109:t.length>1?114:124
+    return `<button type="button" class="pick" data-sound="${key}" aria-label="${t}" style="left:${x}px;top:${y}px;--lag:-${index*.89}s">
+      <svg class="balloon" viewBox="0 0 184 206" width="177" aria-hidden="true">
+        <defs>
+          <radialGradient cx=".3" cy=".23" r=".78" id="bookGloss${index}">
+            <stop stop-color="${lit}"/><stop offset=".42" stop-color="${color}"/>
+            <stop offset=".8" stop-color="${shade}"/><stop offset=".96" stop-color="${dim}"/><stop offset="1" stop-color="${shade}"/>
+          </radialGradient>
+          <linearGradient id="bookSheen${index}" x2=".2" y2="1"><stop stop-color="white" stop-opacity=".74"/><stop offset=".41" stop-color="white" stop-opacity="0"/><stop offset=".76" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white" stop-opacity=".22"/></linearGradient>
+        </defs>
+        <g transform="rotate(${rotation} 92 101)">
+          <path d="M92 182 ${thread}" class="bline"/>
+          <path d="M92 168L81 185Q80 191 92 191Q104 191 103 185Z" fill="${shade}"/>
+          <path id="bookBall${index}" d="M92 179C50 179 6 127 6 82C6 -25 178 -25 178 82C178 127 134 179 92 179" fill="url(#bookGloss${index})"/>
+          <use href="#bookBall${index}" fill="url(#bookSheen${index})"/>
+          <g fill="white" opacity=".69"><ellipse cx="46" cy="36" rx="18" ry="8.5" transform="rotate(-42 46 36)"/><ellipse cx="25" cy="59" rx="4" ry="6" transform="rotate(22 25 59)"/></g>
+          <path d="M151 120Q144 136 132 143" fill="none" stroke="white" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <text class="bounce" x="92" y="${yText}" style="font-size:${labelSize}px">${t}</text>
+      </svg>
+    </button>`
+  }
+  root.innerHTML=`
+    <section class="sheet air">
+      ${header('听一听')}
+      <div class="airWindow"></div>
+      ${cloud(59,202,138)}${cloud(367,251,158)}${cloud(99,303,95)}
+      ${spark(142,156,27)}${spark(400,126,29)}${spark(433,149,14)}${spark(136,282,23)}
+      <div class="spr free fox"></div>
+      <div class="teach place" role="status"></div>
+      ${listen('再听一遍','sky')}
+    </section>
+    <section class="sheet right game">
+      ${header('点气球')}
+      <div class="choices"></div>
+      <div class="pips" role="img"></div>
+    </section>`
+  const choices=root.querySelector('.choices')
+  const hint=root.querySelector('.teach')
+  const pips=root.querySelector('.pips')
+  const repeat=root.querySelector('.air .cta')
+  let wins=0,last=-1,attempts=0,request=0,nextTimer,helpTimer,done=false
+  const star=(lit,w=33)=>icon('goldStar',w,'-3 -3 66 66',lit?
+    'fill="url(#starColor)" stroke="#ef9413" stroke-width="3"':
+    'fill="#d8b88d" stroke="#bf996e" stroke-width="2"')
+  function progress(){
+    pips.dataset.count=wins
+    pips.setAttribute('aria-label','已找到 '+wins+' 个，共 3 个')
+    pips.innerHTML=[0,1,2].map(i=>star(i<wins)).join('')
+  }
+  function stopPrompt(){
+    request++
+    clearTimeout(helpTimer)
+    repeat.classList.remove('reading')
+  }
+  function guide(){
+    hint.innerHTML='找一找　<span class="syll">'+api.glyph+'</span>'
+  }
+  async function prompt(retry=false){
+    if(choices.dataset.phase!=='asking'||done)return
+    stopPrompt()
+    const ticket=request
+    if(!api.sound()){guide();return}
+    if(attempts>=2)guide()
+    else hint.textContent=retry?'再听听，慢慢找':'你听到了哪个音？'
+    repeat.classList.add('reading')
+    // Keep matching playable if the browser cannot decode or start audio.
+    helpTimer=setTimeout(()=>{if(request===ticket)guide()},3500)
+    try{
+      if(retry)await api.speak('pyTry')
+      if(ticket!==request)return
+      const played=await api.speak('py_'+id)
+      if(ticket===request&&!played)guide()
+    }catch{if(ticket===request)guide()}
+    finally{if(ticket===request)stopPrompt()}
+  }
+  function deal(){
+    const keys=decks[id][wins].slice()
+    // The first board mirrors the illustration. Every subsequent target moves.
+    if(last!==-1){
+      keys.splice(keys.indexOf(id),1)
+      for(let i=keys.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        ;[keys[i],keys[j]]=[keys[j],keys[i]]
+      }
+      keys.splice((last+1+Math.floor(Math.random()*3))%4,0,id)
+    }
+    last=keys.indexOf(id)
+    attempts=0
+    choices.dataset.phase='asking'
+    choices.innerHTML=spark(24,156,23)+spark(242,37,29)+spark(486,66,19)+spark(280,193,24)+spark(517,372,24)+keys.map(balloon).join('')
+    repeat.disabled=false
+    progress()
+    prompt()
+  }
+  function finish(){
+    choices.dataset.phase='won'
+    choices.innerHTML=`<div class="victory">
+      ${spark(123,76,30)}${spark(398,109,18)}${spark(437,79,35)}
+      ${star(true,136)}
+      <strong>气球都找到了！</strong>
+      <button type="button" class="cta" data-replay>再玩一次</button>
+    </div>`
+    hint.innerHTML='<span class="syll">'+api.glyph+'</span>，你记住啦！'
+    repeat.disabled=false
+    choices.querySelector('[data-replay]').onclick=()=>{
+      wins=0
+      api.pop()
+      deal()
+    }
+  }
+  function select(event){
+    const button=event.target.closest('[data-sound]')
+    if(!button||done||choices.dataset.phase!=='asking')return
+    if(button.dataset.sound!==id){
+      attempts++
+      button.classList.remove('retry')
+      void button.offsetWidth
+      button.classList.add('retry')
+      prompt(true)
+      return
+    }
+    stopPrompt()
+    choices.dataset.phase='popping'
+    repeat.disabled=true
+    wins++
+    progress()
+    button.classList.add('popped')
+    button.insertAdjacentHTML('beforeend',`<i class="burst">${star(true,96)}${spark(4,17,36)}${spark(126,12,25)}${spark(143,103,31)}${spark(9,139,22)}</i>`)
+    hint.textContent='找对啦！'
+    api.pop()
+    const cheer=api.speak('pyYes')
+    if(wins===3)api.award()
+    const animation=new Promise(resolve=>{nextTimer=setTimeout(resolve,970)})
+    Promise.all([animation,cheer]).then(()=>{
+      if(!done)(wins===3?finish:deal)()
+    })
+  }
+  function toggleSound(){
+    if(choices.dataset.phase==='asking')prompt()
+    repeat.hidden=!api.sound()
+  }
+  function toggleMotion(){
+    root.classList.toggle('book-flying',api.motion())
+  }
+  repeat.onclick=()=>{
+    if(choices.dataset.phase==='won')api.speak('py_'+id)
+    else prompt()
+  }
+  choices.addEventListener('click',select)
+  root.addEventListener('pausebook',stopPrompt)
+  root.addEventListener('resumebook',toggleSound)
+  root.addEventListener('soundchange',toggleSound)
+  root.addEventListener('motionchange',toggleMotion)
+  repeat.hidden=!api.sound()
+  toggleMotion()
+  deal()
+  return ()=>{
+    done=true
+    stopPrompt()
+    clearTimeout(nextTimer)
+    choices.removeEventListener('click',select)
+    root.removeEventListener('pausebook',stopPrompt)
+    root.removeEventListener('resumebook',toggleSound)
+    root.removeEventListener('soundchange',toggleSound)
+    root.removeEventListener('motionchange',toggleMotion)
+    root.classList.remove('book-flying')
+  }
+}

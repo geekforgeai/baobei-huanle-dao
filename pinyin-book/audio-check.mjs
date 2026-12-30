@@ -1,0 +1,97 @@
+// Exercise real prompt completion and interruptions in the packaged file, offline.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+const url=new URL('../传到iPad/魔法拼音书-6.6.3-四音试玩版.html',import.meta.url)
+const errors=[]
+const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
+try{
+  const p=await browser.newPage({viewport:{width:1024,height:768},isMobile:true,hasTouch:true,offline:true})
+  p.setDefaultTimeout(7300)
+  p.on('pageerror',e=>errors.push(e.message))
+  const el=s=>p.locator(s),tap=s=>el(s).tap()
+  const playing=key=>p.waitForFunction(k=>document.querySelector('#voice').dataset.playing===k,key)
+  const quiet=async()=>assert.equal(await el('#voice').getAttribute('data-playing'),null)
+  await p.goto(url.href,{timeout:20000})
+  const clips=await p.evaluate(async()=>{
+    const ctx=new AudioContext()
+    const durations={}
+    for(const [key,encoded] of Object.entries(window.bookAudio)){
+      const buffer=await ctx.decodeAudioData(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer)
+      if(!buffer.getChannelData(0).some(n=>Math.abs(n)>.01))throw Error('Silent clip '+key)
+      durations[key]=Math.round(buffer.duration*1000)
+    }
+    await ctx.close()
+    return durations
+  })
+  console.log('Decoded speech in ms',clips)
+  let score=0
+  for(const [id,word] of Object.entries({a:'ma',b:'ba',sh:'shu',ai:'pai'})){
+    await tap('[data-unit='+id+']')
+    await playing('py_'+id)
+    await tap('#listen')
+    await playing('verse_'+id)
+    await el('#listen.readDone').waitFor()
+    await tap('#join')
+    await playing('join_'+word)
+    await el('#join.readDone').waitFor()
+    assert.equal(await el('#count').textContent(),String(++score))
+    await tap('.visual-word')
+    await playing('train_'+word)
+    await tap('#back')
+    await quiet()
+    console.log(id,'rhyme, blend, word and read star OK')
+  }
+  await tap('[data-unit=b]')
+  await tap('[data-tab=write]')
+  await tap('#writeDemo')
+  await playing('traceArrow')
+  await tap('#writeDemo')
+  await quiet()
+  await tap('[data-tab=play]')
+  await playing('py_b')
+  await tap('[data-sound=p]')
+  await playing('pyTry')
+  await tap('#settings')
+  await p.waitForTimeout(150)
+  await quiet()
+  await tap('[data-option=slow]')
+  await tap('#panel .close')
+  await playing('py_b')
+  assert.deepEqual(await el('#voice').evaluate(n=>[n.playbackRate,n.preservesPitch]),[0.85,true])
+  await tap('[data-sound=b]')
+  await playing('pyYes')
+  await p.waitForTimeout(1060)
+  assert.equal(await el('.choices').getAttribute('data-phase'),'popping')
+  await playing('py_b')
+  await tap('[data-sound=b]')
+  await tap('#stars')
+  await p.waitForTimeout(1250)
+  await quiet()
+  await tap('#panel .close')
+  await playing('py_b')
+  await tap('#sound')
+  await quiet()
+  await tap('#sound')
+  await playing('py_b')
+  await tap('#back')
+  await quiet()
+  console.log('Demo cancellation, mute, slow speech, replay after settings and stars OK')
+
+  // Refuse all media playback, with no Web Audio API, in this isolated page.
+  await p.evaluate(()=>localStorage.removeItem('happy-island.pinyin-book.v1'))
+  await p.addInitScript(()=>{
+    window.AudioContext=window.webkitAudioContext=undefined
+    HTMLMediaElement.prototype.play=()=>Promise.reject(Error('Playback unavailable'))
+  })
+  await p.reload()
+  await tap('[data-unit=ai]')
+  await tap('#listen')
+  await tap('#join')
+  await el('#join.readDone').waitFor()
+  assert.equal(await el('#count').textContent(),'1')
+  await tap('[data-tab=play]')
+  await el('.air .teach .syll').waitFor()
+  assert.equal(await el('.air .teach .syll').textContent(),'ɑi')
+  assert.deepEqual(errors,[])
+  console.log('Silent fallback OK')
+}finally{await browser.close()}

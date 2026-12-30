@@ -9,6 +9,24 @@
 .card:has(.extra-cover){min-width:0}
 .card:has(.extra-cover)>span{max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.23}
 #sheet .card:has(.extra-cover)>span,.quick .card:has(.extra-cover)>span{white-space:normal}
+.py-links{
+  flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 16px
+}
+#pyMagicBook:not([hidden]){
+  display:flex;align-items:center;gap:.36em;min-height:44px;height:clamp(44px,7.5dvh,66px);
+  padding:0 .7em 0 .36em;margin:4px auto max(11px,env(safe-area-inset-bottom));
+  text-decoration:none;color:#15416b;font-size:clamp(18px,2.35vw,29px);line-height:1;font-weight:900;
+  border:3px solid #fff8de;border-radius:4em;background:linear-gradient(#fffffa,#ffefb5 88%);
+  box-shadow:0 0 0 3px #ffb21d,inset 0 -3px #ffcd6b,0 6px 0 #da7316,0 9px 10px #14507055;
+  text-shadow:0 2px white;touch-action:manipulation;white-space:nowrap
+}
+#pyMagicBook svg{width:1.68em;height:1.52em;transform:rotate(-9deg)}
+#pyMagicBook span{font-size:.68em;letter-spacing:.04em;padding:.32em .58em .38em;border-radius:2em;color:white;background:linear-gradient(#29d58e,#0bab67);box-shadow:0 2px #008f68,inset 0 2px #ffffff42;text-shadow:0 1px #027751}
+#pyMagicBook:focus-visible{outline:4px solid #1558bb;outline-offset:6px}
+#pyMagicBook:active{transform:translateY(3px)}
+@media(min-aspect-ratio:5/4){
+  #pinyinHub:has(#pyMagicBook:not([hidden])) .py-map{width:min(100vw,calc((100dvh - clamp(44px,7.5dvh,66px) - 6px - max(11px,env(safe-area-inset-bottom))) * 1.77683))}
+}
 #morePinyin:not([hidden]){
   display:flex;align-items:center;justify-content:center;gap:.55em;
   min-height:44px;flex:none;padding:.35em 1.15em;margin:7px auto 10px;

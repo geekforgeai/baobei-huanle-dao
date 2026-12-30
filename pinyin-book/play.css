@@ -1,0 +1,30 @@
+#play .pick{
+  position:absolute;width:177px;height:181px;display:block;
+  border:0;border-radius:50%;padding:0;background:none;box-shadow:none;
+  touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+#play .pick .balloon{left:0;top:0;width:177px;height:auto;pointer-events:none;overflow:visible}
+#play .pick:focus-visible{outline:5px dashed #247bbb;outline-offset:5px}
+#play .pick:active .balloon{filter:brightness(1.08) drop-shadow(1px 4px 3px #64272129)}
+#play .pick.retry .balloon{opacity:.63}
+#play .choices[data-phase=popping] .pick{pointer-events:none}
+#play .pick.popped .balloon{opacity:0}
+#play .air .cta[hidden]{display:none}
+#play .air .cta.reading{box-shadow:inset 0 4px 4px #ffffff99,0 5px var(--deep),0 0 0 8px #ffdc578c,0 10px 12px #64472430}
+#play .air .teach{line-height:1.12}
+#play .air .teach .syll{vertical-align:-2px}
+#play .burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#play .victory{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:423px;font-size:37px}
+#play .victory>svg,#play .burst>svg{filter:drop-shadow(0 6px 6px #aa47063e)}
+#play .victory .cta{padding:0 43px}
+#play.book-flying .pick .balloon{animation:bookBob 3.3s ease-in-out var(--lag) infinite}
+#play.book-flying .pick.retry .balloon{animation:bookRetry .44s ease-in-out;opacity:1}
+#play.book-flying .pick.popped .balloon{animation:bookPop .28s ease-out both}
+#play.book-flying .pick.popped .burst{animation:bookBurst .75s ease-out .12s both}
+#play.book-flying .air .fox{animation:bookBob 4s ease-in-out infinite}
+#play.book-flying .air .reading .megaphone{animation:bookListen .6s ease-in-out infinite}
+@keyframes bookBob{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
+@keyframes bookListen{50%{transform:scale(1.09) rotate(-6deg)}}
+@keyframes bookRetry{15%,65%{transform:translateX(-9px)}40%,85%{transform:translateX(9px)}}
+@keyframes bookPop{0%{opacity:1}38%{transform:scale(1.13);opacity:1}100%{transform:scale(.3);opacity:0}}
+@keyframes bookBurst{0%{transform:scale(.18);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(1) translateY(-15px);opacity:1}}

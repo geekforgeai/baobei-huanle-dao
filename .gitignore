@@ -20,6 +20,9 @@ Thumbs.db
 /docs/*
 !/docs/.nojekyll
 !/docs/index.html
+!/docs/pinyin-book/
+/docs/pinyin-book/*
+!/docs/pinyin-book/index.html
 !/docs/games/
 /docs/games/*
 !/docs/games/catalog.json

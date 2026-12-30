@@ -1,0 +1,309 @@
+'use strict'
+function icon(id,width,view='0 0 60 60',attr=''){
+  return '<svg width="'+width+'" viewBox="'+view+'" '+attr+'><use href="#'+id+'"/></svg>'
+}
+function header(label){
+  const trail='<div class="aerial">'+icon('starlet',24,'0 0 28 28','fill="currentColor"')+'</div>'
+  return '<header>'+trail+'<div class="head">'+label+'</div>'+trail+'</header>'
+}
+function spark(x,y,w=26){
+ return '<div class="spark" style="top:'+y+'px;left:'+x+'px">'+icon('starlet',w,'0 0 28 28','fill="#fff9b6" stroke="#ffb109" stroke-width="1.7"')+'</div>'
+}
+function cloud(x,y,w){
+  return '<div style="position:absolute;left:'+x+'px;top:'+y+'px;filter:drop-shadow(0 3px 4px #73b9d52a)">'+icon('cloud',w,'0 0 158 65')+'</div>'
+}
+function listen(s,extra=''){
+  return '<button type="button" class="cta place '+extra+'"><i class="spr megaphone"></i>'+s+'</button>'
+}
+function foot(){
+  return '<div class="foot"><div class="footsign"><svg width="65" viewBox="-5 -5 70 70"><use href="#goldStar" stroke="white" stroke-width="10"/><use href="#goldStar" fill="url(#starColor)" stroke="#e9810e" stroke-width="2.5"/><path d="M7 24L19 22Q22 22 24 18L29 6" fill="none" stroke="#fff9bc" stroke-width="3" stroke-linecap="round"/></svg></div></div>'
+}
+
+// All text and keys come from this fixed lesson list. Storage only holds ids and flags.
+const units={
+  b:{glyph:'b',motto:'听广播',initial:'b',final:'a',word:'ba',han:'八'},
+  sh:{glyph:'sh',motto:'小狮子',initial:'sh',final:'u',word:'shu',han:'书'},
+  a:{glyph:'ɑ',motto:'张大嘴巴',initial:'m',final:'a',word:'ma',han:'妈'},
+  ai:{glyph:'ɑi',motto:'挨在一起',initial:'p',final:'ai',word:'pai',han:'拍'}
+}
+const names={read:'读一读',write:'写一写',play:'玩一玩'}
+const pages=Object.keys(names),ids=Object.keys(units)
+const byId=id=>document.getElementById(id)
+const main=document.querySelector('main'),stage=byId('stage'),page=byId('page')
+const storeKey='happy-island.pinyin-book.v1'
+const valid=ids.flatMap(k=>pages.map(p=>k+'-'+p))
+let persistent=true
+function restore(){
+  try{return JSON.parse(localStorage.getItem(storeKey))||{}}
+  catch{persistent=false;return {}}
+}
+const hosted=!!document.querySelector('meta[name="island-home"]')&&/^https?:$/.test(location.protocol)
+const start=restore()
+const prefs={sound:start.sound!==false,motion:start.motion??!matchMedia('(prefers-reduced-motion: reduce)').matches,slow:start.slow===true}
+if(hosted){
+  // Never write to the lobby save. Respect muted audio and reduced motion on entry.
+  try{
+    const lobby=JSON.parse(localStorage.getItem('happy-island.lobby.v1'))||{}
+    if(lobby.sound===false||lobby.voice===false)prefs.sound=false
+    if(lobby.motion===false)prefs.motion=false
+  }catch{}
+}
+const stars=new Set()
+function merge(item){
+  if(Array.isArray(item.stars))for(const k of item.stars)if(valid.includes(k))stars.add(k)
+}
+merge(start)
+let current=ids.includes(start.current)?start.current:'b',mode='catalog',dispose,root,toastTimer
+const voice=window.bookSpeaker(byId('voice'),prefs)
+const star=(on,w=45)=>icon('goldStar',w,'-3 -3 66 66',on?'class="on" fill="url(#starColor)" stroke="#ec8e0c" stroke-width="2.8"':'fill="#e6dcca" stroke="#baaa8e" stroke-width="2.5"')
+const picture=(id,type)=>'<i aria-hidden="true" class="spr free '+type+' '+(id==='b'?(type==='glyph'?'bigB':'bear'):'lessons for-'+id)+'"></i>'
+function save(){
+  try{
+    merge(restore())
+    localStorage.setItem(storeKey,JSON.stringify({...prefs,stars:[...stars],current}))
+    persistent=true
+  }catch{persistent=false}
+}
+function fit(){
+  const zoom=Math.min(stage.clientWidth/1448,stage.clientHeight/1086)
+  main.style.setProperty('--zoom',zoom)
+}
+fit()
+window.addEventListener('resize',fit)
+if(window.ResizeObserver)new ResizeObserver(fit).observe(stage)
+function notice(html){
+  const t=byId('toast')
+  t.hidden=false;t.innerHTML=html
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>t.hidden=true,1800)
+}
+function sync(){
+  byId('count').textContent=stars.size
+  byId('stars').setAttribute('aria-label','我的星星，已点亮 '+stars.size+' 颗，共 12 颗')
+  byId('sound').setAttribute('aria-pressed',prefs.sound)
+  byId('sound').title=prefs.sound?'关闭声音':'打开声音'
+  document.body.classList.toggle('still',!prefs.motion)
+  const catalog=mode==='catalog'
+  byId('back').classList.toggle('help',catalog&&!hosted)
+  byId('back').setAttribute('aria-label',catalog?(hosted?'返回宝贝欢乐岛':'怎么玩'):'回到拼音目录')
+  for(const btn of document.querySelectorAll('[data-tab]')){
+    const k=btn.dataset.tab,lit=stars.has(current+'-'+k)
+    btn.setAttribute('aria-pressed',mode===k)
+    btn.setAttribute('aria-label',names[k]+(lit?'，已完成':''))
+    btn.innerHTML=lit?'<span class="badge" aria-hidden="true">✓</span>':''
+  }
+  for(const btn of root.querySelectorAll('[data-unit]')){
+    btn.querySelector('.rating').innerHTML=pages.map(k=>star(stars.has(btn.dataset.unit+'-'+k))).join('')
+    btn.setAttribute('aria-label',units[btn.dataset.unit].glyph+'，已得 '+btn.querySelectorAll('.on').length+' 颗星')
+  }
+}
+function award(){
+  const key=current+'-'+mode
+  if(stars.has(key))return
+  stars.add(key);save();sync()
+  const full=pages.every(p=>stars.has(current+'-'+p))
+  notice(star(true,48)+(stars.size===12?'四个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
+}
+function catalog(root){
+  function side(right,label,letters){
+    const cards=letters.map(id=>'<button class="unit '+(current===id?'current':'')+'" data-unit="'+id+'">'+
+      picture(id,'character')+picture(id,'glyph')+'<span class="rating"></span><span class="next"></span></button>')
+    return '<section class="sheet'+(right?' right':'')+'">'+header(label)+'<div class="units">'+cards.join('')+'</div></section>'
+  }
+  root.innerHTML=side(false,'声母',['b','sh'])+side(true,'韵母',['a','ai'])
+  for(const btn of root.querySelectorAll('[data-unit]'))btn.onclick=()=>openPage('read',btn.dataset.unit)
+}
+function openPage(next,id=current){
+  if(mode===next&&current===id&&root)return
+  byId('toast').hidden=true
+  dispose?.();dispose=null
+  voice.stop()
+  if(root)voice.pop()
+  if(current!==id){current=id;save()}
+  mode=next;main.dataset.mode=mode
+  root=document.createElement('div');root.id=mode
+  page.replaceChildren(root)
+  if(mode==='catalog')catalog(root)
+  else{
+    const api={id,glyph:units[id].glyph,header,spark,icon,cloud,listen,award,
+      pop:voice.pop,stop:voice.stop,sound:()=>prefs.sound,motion:()=>prefs.motion,
+      speak:key=>overlay.hidden?voice.speak(key):Promise.resolve(false)}
+    dispose=({read:readUnit,write:window.mountBookWrite,play:window.mountBookPlay})[mode](root,api)
+    page.insertAdjacentHTML('beforeend',foot())
+  }
+  sync()
+}
+
+// A child can listen to the individual sound, the memory rhyme, each
+// component of the syllable and the complete blend separately.
+function readUnit(root,api){
+  const {id,glyph}=api,{motto,initial,final,word,han}=units[id]
+  const apple=icon('apple',73,'0 0 73 77')
+  const vowel='<span class="accent">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
+  const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':picture(id,'example')
+  const tian=id==='b'?'<svg width="118" viewBox="0 0 120 120"><path d="M41 36Q33 80 11 99 M66 20Q78 81 108 99" fill="none" stroke="#163960" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg>':'<strong>'+han+'</strong>'
+  root.innerHTML=`
+  <section class="sheet learn">
+    ${header('跟我读')}
+    <button class="hero ${id==='b'?'':'illustrated'}" aria-label="听 ${glyph} 的发音">
+      <span class="halo" style="inset:0 -30px -10px -20px"></span>
+      <span class="shade" style="width:216px;top:256px;left:35px"></span>
+      <span class="shade" style="width:329px;top:281px;left:244px"></span>
+      ${picture(id,'glyph')}${picture(id,'character')}
+      ${spark(24,169,28)}${spark(43,145,13)}${spark(228,251,22)}${spark(523,46,21)}
+      <svg class="soundwaves" style="left:169px;top:45px" width="50" viewBox="0 0 50 52" stroke="#ffa900" stroke-width="8" fill="none" stroke-linecap="round"><path d="M6 16Q17 27 6 38M24 5Q45 26 24 47"/></svg>
+    </button>
+    <button class="teach place">${motto}，<span class="syll">${[glyph,glyph,glyph].join(' ')}</span></button>
+    ${listen('听一听')}
+  </section>
+  <section class="sheet right together">
+    ${header('拼一拼')}
+    <div class="spell place ${glyph.length>1?'wide':''}">
+      <button class="gem redgem">${initial}</button>
+      <div class="operator">+</div>
+      <button class="gem">${vowel}</button>
+      <svg width="49" viewBox="0 0 54 45"><path d="M6 23H46M31 7L47 23L31 39" fill="none" stroke="#708291" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <button class="gem leaf answer">${initial}${vowel}</button>
+    </div>
+    <button class="visual-word ${id==='b'?'':'withToy'}" aria-label="${han}">${art}<span class="tian">${tian}</span></button>
+    ${listen('听拼读','spellListen')}
+  </section>`
+  const left=root.querySelector('.learn .cta'),right=root.querySelector('.spellListen')
+  const hero=root.querySelector('.hero'),gems=[...root.querySelectorAll('.gem')]
+  left.id='listen';right.id='join'
+  const timers=[]
+  let ticket=0
+  function clear(){
+    ticket++
+    while(timers.length)clearTimeout(timers.pop())
+    for(const el of root.querySelectorAll('.lit,.speaking,.reading'))el.classList.remove('lit','speaking','reading')
+  }
+  function light(i){
+    gems.forEach((el,n)=>el.classList.toggle('lit',n===i))
+  }
+  const keys=['py_'+initial,'py_'+final,'train_'+word]
+  const mark=btn=>{
+    btn.classList.add('readDone')
+    if(left.classList.contains('readDone')&&right.classList.contains('readDone'))api.award()
+  }
+  async function play(key,btn,index){
+    clear()
+    const turn=ticket
+    if(btn)btn.classList.add('reading')
+    if(btn===left)hero.classList.add('speaking')
+    if(index!==undefined)light(index)
+    if(btn===right){
+      light(0)
+      const cues={ba:[650,1330],ma:[725,1510],shu:[760,1840],pai:[1100,2070]}[word]
+      cues.forEach((ms,i)=>timers.push(setTimeout(()=>light(i+1),ms/(prefs.slow?0.85:1))))
+    }
+    if(!api.sound()){
+      if(btn)mark(btn)
+      if(btn!==right)notice('声音已关，点右上角的小喇叭可以打开')
+      timers.push(setTimeout(clear,btn===right?3100:700))
+      return
+    }
+    const complete=await api.speak(key)
+    if(ticket!==turn)return
+    clear()
+    if(!overlay.hidden||document.hidden||!prefs.sound)return
+    if(btn)mark(btn)
+    if(btn===left&&!right.classList.contains('readDone'))right.classList.add('nudge')
+    if(!complete)notice('声音没播出来，可以先看图练习')
+  }
+  hero.onclick=()=>play('py_'+id,left)
+  root.querySelector('.teach').onclick=left.onclick=()=>play('verse_'+id,left)
+  right.onclick=()=>{right.classList.remove('nudge');play('join_'+word,right)}
+  gems.forEach((el,i)=>el.onclick=()=>play(keys[i],null,i))
+  root.querySelector('.visual-word').onclick=()=>play(keys[2],null,2)
+  root.addEventListener('pausebook',clear)
+  root.addEventListener('soundchange',clear)
+  if(api.sound())play('py_'+id,null)
+  return ()=>{clear();root.removeEventListener('soundchange',clear);root.removeEventListener('pausebook',clear)}
+}
+
+const overlay=byId('overlay'),panel=byId('panel')
+let focusBefore
+function pauseBook(){
+  root.dispatchEvent(new Event('pausebook'))
+  voice.stop()
+}
+function resumeBook(){
+  if(overlay.hidden&&!document.hidden)root.dispatchEvent(new Event('resumebook'))
+}
+function closePanel(resume=true){
+  overlay.hidden=true
+  page.inert=false
+  focusBefore?.focus({preventScroll:true})
+  if(resume)resumeBook()
+}
+function option(k,text){
+  const on=prefs[k]
+  return '<button class="option" data-option="'+k+'" aria-pressed="'+on+'">'+text+'<span>'+(on?'开':'关')+'</span></button>'
+}
+function toggle(k){
+  prefs[k]=!prefs[k]
+  if(k!=='motion')voice.stop()
+  save();sync()
+  if(k==='sound'||k==='motion')root.dispatchEvent(new Event(k+'change'))
+  if(prefs.sound)voice.pop()
+}
+function panelView(type){
+  if(overlay.hidden){
+    focusBefore=document.activeElement
+    pauseBook()
+    page.inert=true
+    overlay.hidden=false
+  }
+  const title={help:'一起学拼音',settings:'魔法书设置',stars:'我的星星'}[type]
+  let html
+  if(type==='settings'){
+    html=option('sound','声音')+option('slow','慢速跟读')+option('motion','小岛动画')+
+      (hosted?'<button id="bookHelp" class="option">怎么玩<span>？</span></button>':'')+
+      '<p>魔法拼音书 · 6.6.3 四音试玩版<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
+  }else if(type==='stars'){
+    html='<div class="legend"><span>读</span><span>写</span><span>玩</span></div>'+
+      ids.map(id=>'<button class="summary" data-review="'+id+'" aria-label="复习 '+units[id].glyph+'"><b>'+units[id].glyph+'</b>'+
+        pages.map(p=>star(stars.has(id+'-'+p))).join('')+'</button>').join('')+
+      '<p>已经点亮 '+stars.size+' / 12 颗，点拼音可以复习。</p>'
+  }else{
+    html='<p>点卡片选一个拼音，试试下面的三个按钮。</p><p>读一读　点“听一听”和“听拼读”，跟着念。<br>写一写　从绿点出发，跟着箭头写。<br>玩一玩　听声音，找出三只气球。</p><button class="cta sky" id="gotIt">知道啦</button>'
+  }
+  panel.innerHTML='<button class="close" aria-label="关闭">×</button><h2 id="modalTitle">'+title+'</h2>'+html
+  panel.querySelector('.close').onclick=closePanel
+  if(byId('bookHelp'))byId('bookHelp').onclick=()=>panelView('help')
+  if(byId('gotIt'))byId('gotIt').onclick=closePanel
+  for(const btn of panel.querySelectorAll('[data-option]'))btn.onclick=()=>{
+    toggle(btn.dataset.option);panelView(type)
+    panel.querySelector('[data-option="'+btn.dataset.option+'"]').focus({preventScroll:true})
+  }
+  for(const btn of panel.querySelectorAll('[data-review]'))btn.onclick=()=>{closePanel(false);openPage('read',btn.dataset.review)}
+  panel.querySelector('.close').focus({preventScroll:true})
+}
+byId('settings').onclick=()=>panelView('settings')
+byId('stars').onclick=()=>panelView('stars')
+byId('sound').onclick=()=>toggle('sound')
+byId('back').onclick=()=>{
+  if(mode!=='catalog')return openPage('catalog')
+  if(!hosted)return panelView('help')
+  pauseBook()
+  location.assign(new URL('../',location.href))
+}
+overlay.onclick=e=>{if(e.target===overlay)closePanel()}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openPage(b.dataset.tab)
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!overlay.hidden)closePanel()
+    else if(mode!=='catalog')openPage('catalog')
+  }
+  if(e.key==='Tab'&&!overlay.hidden){
+    const buttons=[...panel.querySelectorAll('button')]
+    const first=buttons[0],last=buttons.at(-1)
+    if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}
+    if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}
+  }
+})
+document.addEventListener('visibilitychange',()=>document.hidden?pauseBook():resumeBook())
+window.addEventListener('pagehide',voice.stop)
+window.addEventListener('storage',e=>{if(e.key===storeKey){merge(restore());sync()}})
+openPage('catalog')

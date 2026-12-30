@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#56bdff">
+<link rel="icon" href="data:,">
+<title>宝贝欢乐岛 · 魔法拼音书 6.6.3</title>
+<link rel="stylesheet" href="art.css">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="write.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<div id="stage">
+<main aria-label="魔法拼音书">
+<svg height="0" width="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="starColor" x2=".15" y2="1"><stop stop-color="#fffb9b"/><stop offset=".34" stop-color="#ffdf18"/><stop offset=".78" stop-color="#ffb500"/><stop offset="1" stop-color="#f68100"/></linearGradient>
+<path id="goldStar" d="M25 5 Q30 -5 35 5 L41 17 54 19 Q64 20 57 28 L47 38 49 51 Q51 62 41 57 L30 51 19 57 Q9 62 11 51 L13 38 3 28 Q-4 20 6 19 L19 17Z"/>
+<path id="starlet" d="M14 0 Q16 12 27 14 Q16 16 14 28 Q12 16 1 14 Q12 12 14 0Z"/>
+<radialGradient id="fruitpaint" cx=".35" cy=".28" r=".73"><stop stop-color="#ff8463"/><stop offset=".35" stop-color="#ff4938"/><stop offset=".76" stop-color="#f52815"/><stop offset=".96" stop-color="#c8210e"/><stop offset="1" stop-color="#ff5e3f"/></radialGradient>
+<linearGradient id="greenleaf" x2=".8" y2=".6"><stop stop-color="#d6f948"/><stop offset=".55" stop-color="#85d208"/><stop offset="1" stop-color="#31a611"/></linearGradient>
+<g id="apple">
+<ellipse cx="36" cy="72" rx="23" ry="3.4" fill="#8b431b" opacity=".11"/>
+<path fill="url(#fruitpaint)" d="M36 21C48 15 69 18 68 41C67 59 56 79 36 71C13 79 5 53 5 39C5 20 23 15 36 21Z"/>
+<path fill="none" stroke="#b71c0d" stroke-width="4" stroke-linecap="round" d="M30 23Q36 26 43 23"/>
+<path fill="none" stroke="#88401b" stroke-width="5" stroke-linecap="round" d="M36 23Q35 13 30 8"/>
+<path fill="url(#greenleaf)" d="M36 17Q39 0 62 4Q57 20 36 17"/>
+<path fill="none" stroke="#fff" opacity=".56" stroke-width="6" stroke-linecap="round" d="M14 37Q15 29 23 27"/>
+</g>
+<g id="cloud"><path fill="#fff" stroke="#fdfbf9" stroke-width="3" d="M16 61C-4 59 1 32 22 31Q31 10 53 20C67 -4 101 0 108 25Q130 16 138 36C160 34 164 60 145 61Z"/></g>
+<g id="speaker"><path fill="currentColor" d="M3 15Q3 13 6 13H12L21 5Q25 2 25 8V33Q25 39 21 36L12 28H6Q3 28 3 25Z"/><path d="M30 13Q38 21 30 28M36 8Q49 21 36 33" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></g>
+</defs></svg>
+<div id="page"></div>
+<div class="tools">
+ <button type="button" id="back" aria-label="回到拼音目录"></button>
+ <button type="button" id="stars" aria-label="我的星星"><span id="count">0</span></button>
+ <button type="button" id="sound" aria-label="声音" aria-pressed="true"></button>
+ <button type="button" id="settings" aria-label="设置"></button>
+</div>
+<nav aria-label="切换练习">
+ <button type="button" data-tab="read" aria-label="读一读"></button>
+ <button type="button" data-tab="write" aria-label="写一写"></button>
+ <button type="button" data-tab="play" aria-label="玩一玩"></button>
+</nav>
+<div id="toast" role="status" hidden></div>
+<div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section></div>
+</main>
+</div>
+<audio id="voice" preload="none" hidden></audio>
+<script src="audio.js"></script>
+<script src="speaker.js"></script>
+<script src="write.js"></script>
+<script src="play.js"></script>
+<script src="book.js"></script>
+</body>
+</html>

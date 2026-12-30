@@ -1,0 +1,21 @@
+#write .pad>svg{display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#write .pad .pencil{pointer-events:none}
+#write .freeLines{clip-path:inset(3px round 22px)}
+#write .step{font:inherit;color:inherit;cursor:pointer;min-width:0;padding:0 3px 5px}
+#write .step .stepName{font-size:25px;-webkit-text-stroke:.018em}
+#write .steps[data-count="3"]{gap:19px}
+#write .steps[data-count="4"]{gap:15px}
+#write .steps[data-count="3"] .step svg,
+#write .steps[data-count="4"] .step svg{width:89%;height:96px}
+#write .steps[data-count="4"] .stepName{font-size:22px}
+#write .step.showing{border-color:#35c67d;box-shadow:0 4px #0f9d5c,0 0 18px #68eb8c}
+#write .padActions [hidden],#write .pad [hidden]{display:none}
+#write .padActions button:disabled{opacity:.53;cursor:default}
+#write .pad[data-mode="free"]~.padActions{gap:11px}
+#write .pad[data-mode="free"]~.padActions .cta{font-size:25px;letter-spacing:0;padding:0 19px}
+#write .pad[data-mode="free"]~.padActions .spr,
+#write .pad[data-mode="free"]~.padActions svg{display:none}
+#write .pad[data-done="true"][data-demo="false"]~.traceNote{color:#078053}
+#write .pad[data-done="true"][data-demo="false"] .traced{stroke:#0dab66}
+#write .pad[data-demo="true"]>svg{cursor:pointer}
+#write .step svg{overflow:hidden}
