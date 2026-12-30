@@ -1,17 +1,19 @@
-// Coordinates are in the original 1672 × 941 island illustration.
+// The enamel rim and supports are fixed in the 1448 × 1086 island artwork.
+// The seven cars hang upright below evenly spaced points on the rotating spokes.
 window.createWheel = function createWheel(img) {
-  const cx = 1346, cy = 259, rx = 126, ry = 121
-  const left = 1152, top = 98, width = 386, height = 329
+  const cx = 1166, cy = 360.5, rx = 109, ry = 104
+  const left = 1010, top = 226, width = 306, height = 276
+  const turn = Math.PI * 2
 
-  // Prepare all the small transparent layers once. No pixel reads, so this
-  // works with local images even when the browser restricts file:// origins.
-  function layer(x, y, w, h, draw) {
+  // Prepare the opaque patches and transparent cutouts once. No pixel reads
+  // are needed, including when the standalone game is opened from a file.
+  function layer(x, y, w, h, paint) {
     const tile = document.createElement('canvas')
     tile.width = w
     tile.height = h
     const g = tile.getContext('2d')
     g.translate(-x, -y)
-    draw(g)
+    paint(g)
     return tile
   }
   function cut(x, y, w, h, path) {
@@ -21,95 +23,99 @@ window.createWheel = function createWheel(img) {
     })
   }
 
-  const blue = cut(1314, 124, 77, 70,
-    'M1351 125 C1374 125 1390 141 1389 164 Q1389 191 1367 193 L1335 193 Q1314 193 1315 164 C1316 141 1329 125 1351 125Z')
-  const pink = cut(1415, 179, 77, 70,
-    'M1453 180 C1477 180 1491 195 1491 219 Q1490 246 1469 247 L1437 247 Q1416 247 1416 219 C1416 196 1433 180 1453 180Z')
-  const lilac = cut(1208, 168, 77, 71,
-    'M1245 169 C1268 168 1284 185 1284 207 Q1284 236 1261 238 L1230 238 Q1208 237 1209 207 C1209 185 1224 169 1245 169Z')
-  const coral = cut(1174, 264, 77, 71,
-    'M1212 265 C1233 265 1250 279 1250 302 Q1250 331 1226 334 L1197 334 Q1175 333 1175 302 C1175 279 1190 265 1212 265Z')
+  const blue = cut(1137, 235, 61, 56,
+    'M1167 235.5 C1185 235.5 1197.5 248 1197.5 266.5 Q1197.5 290 1179 290.3 H1156 Q1137.5 290.3 1137.5 266 C1137.5 247 1149 235.5 1167 235.5Z')
+  const pink = cut(1221, 275, 62, 57,
+    'M1252 276 C1269 276 1282.2 287 1282.2 306 Q1282.2 330.5 1263 330.5 H1241 Q1222 330.5 1222 306 C1222 287 1234 276 1252 276Z')
+  const lilac = cut(1051, 273, 61, 56,
+    'M1081 273.5 C1099 273.5 1111.5 285 1111.5 304 Q1111.5 328 1092 328.3 H1070 Q1051.5 328 1051.5 304 C1051.5 285 1063 273.5 1081 273.5Z')
+  const coral = cut(1029, 361, 61, 57,
+    'M1059 362 C1078 362 1089 374 1089 393 Q1089 417 1070 417 H1048 Q1029.5 417 1029.5 393 C1029.5 374 1041 362 1059 362Z')
   const cabins = [blue, pink, lilac, coral, blue, coral, lilac]
 
-  // The camera faces the wheel almost head-on. Keep its enamel rim and
-  // highlights stationary, rotating the spokes and suspension points only.
+  // Match the horizon on either side of the wheel, then blend into the grass
+  // beneath the two low cars. Feather only inside the sky and sea.
   const back = layer(left, top, width, height, g => {
-    const sky = g.createLinearGradient(0, 122, 0, 402)
+    const sky = g.createLinearGradient(0, 230, 0, 500)
     for (const [y, color] of [
-      [122,'#82ccfc'], [156,'#88d4fc'], [200,'#96dbfd'], [240,'#aae4fc'],
-      [259,'#aadff9'], [266,'#8ed9f6'], [272,'#72cdf3'], [305,'#5accf4'],
-      [339,'#53d1f1'], [373,'#59dbef'], [383,'#52d8ec'], [390,'#6bcaa9'], [402,'#7ab749']
-    ]) sky.addColorStop((y - 122) / 280, color)
-    g.fillStyle = sky
+      [230,'#b6daf7'], [241,'#80cffb'], [260,'#80cffc'], [300,'#91d8fc'],
+      [340,'#a5e0fc'], [359,'#a8e0fb'], [364,'#94d9f8'], [370,'#73ccf3'],
+      [380,'#63cef8'], [400,'#54cdf7'], [420,'#50cff5'], [450,'#53d7f6'],
+      [468,'#50d8f2'], [473,'#75d9cb'], [476,'#89d479'], [484,'#69af5d'],
+      [489,'#559452'], [497,'#90b648'], [500,'#a6cb56']
+    ]) sky.addColorStop((y - 230) / 270, color)
     const horizon = new Path2D(
-      'M1172 302 Q1171 264 1206 259 L1206 207 Q1206 165 1246 164 ' +
-      'C1304 102 1387 107 1446 175 Q1498 172 1494 223 L1489 275 ' +
-      'Q1513 284 1513 313 L1500 345 L1453 375 L1402 393 L1301 394 ' +
-      'L1262 404 L1233 396 L1232 345 L1191 338 Q1172 333 1172 302Z')
-    // Soften the horizon where the sea and distant clouds meet this layer.
+      'M1027 390 Q1027 370 1044 362 L1049 301 Q1050 270 1083 271 ' +
+      'Q1107 252 1138 246 Q1144 233 1168 233 Q1190 233 1196 246 ' +
+      'Q1229 254 1249 274 Q1285 274 1285 306 L1288 365 Q1305 373 1305 393 ' +
+      'Q1305 425 1270 423 L1243 458 L1242 477 L1226 499 H1113 L1089 479 L1084 457 L1060 420 Q1027 419 1027 390Z')
+    g.fillStyle = sky
     g.fill(horizon)
     g.save()
-    g.clip(new Path2D('M1152 98H1538V230L1480 289L1410 390L1350 405H1255L1152 340Z'))
+    g.clip(new Path2D('M1010 244H1287L1309 403L1260 444L1230 475H1090L1010 425Z'))
     g.strokeStyle = sky
     g.lineJoin = 'round'
-    for (let i = 1; i <= 12; i++) {
-      g.lineWidth = 3 * i
-      g.globalAlpha = .45 * (1 - i / 13)
+    for (let i = 1; i <= 8; i++) {
+      g.lineWidth = 2 * i
+      g.globalAlpha = .45 * (1 - i / 9)
       g.stroke(horizon)
     }
     g.restore()
-    const gradient = g.createRadialGradient(cx, cy, 108, cx, cy, 139)
+
+    const enamel = g.createRadialGradient(cx, cy, 97, cx, cy, 121)
     for (const [p, color] of [
-      [0,'#981d14'], [.24,'#e73b2c'], [.56,'#ff6a55'], [.76,'#e13928'], [1,'#88200d']
-    ]) gradient.addColorStop(p, color)
+      [0,'#9e2011'], [.25,'#e74425'], [.58,'#ff693f'], [.78,'#e94422'], [1,'#a91e0f']
+    ]) enamel.addColorStop(p, color)
+    g.save()
+    g.translate(cx, cy)
+    g.scale(1, ry / rx)
+    g.translate(-cx, -cy)
     g.beginPath()
-    g.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI)
-    g.strokeStyle = gradient
-    g.lineWidth = 23
+    g.arc(cx, cy, rx, 0, turn)
+    g.strokeStyle = enamel
+    g.lineWidth = 20.6
     g.stroke()
-    const shade = g.createLinearGradient(0, 128, 0, 393)
-    shade.addColorStop(0, '#ffd09c66')
+    const shade = g.createLinearGradient(0, cy-rx, 0, cy+rx)
+    shade.addColorStop(0, '#ffae7099')
     shade.addColorStop(.42, '#f97d5600')
-    shade.addColorStop(1, '#650b0f6e')
+    shade.addColorStop(1, '#690e0070')
     g.strokeStyle = shade
     g.stroke()
     g.beginPath()
-    g.ellipse(cx, cy, rx + 10, ry + 10, 0, Math.PI * 1.15, Math.PI * 1.88)
-    g.strokeStyle = '#ffe6d6ad'
-    g.lineWidth = 1.6
+    g.arc(cx, cy, rx + 9, Math.PI * 1.15, Math.PI * 1.88)
+    g.strokeStyle = '#fff1d5c9'
+    g.lineWidth = 1.35
     g.stroke()
+    g.restore()
   })
 
-  // The bearings and the tent sit in front of the cabins.
+  // The star, yellow supports and striped tent stay in front of the cars.
   const front = cut(left, top, width, height,
-    'M1316 288 L1383 289 L1433 386 L1437 418 L1399 414 L1384 365 L1362 313 L1359 305 ' +
-    'L1337 306 L1298 416 L1246 412 L1271 368 L1306 309Z ' +
-    'M1349 221 C1408 221 1411 310 1348 310 C1287 310 1289 221 1349 221Z ' +
-    'M1434 365 Q1480 343 1510 316 L1513 309 L1517 307 L1517 285 Q1520 280 1522 282 ' +
-    'L1522 423 L1442 423 L1444 387 Q1432 382 1434 365Z')
+    'M1168 328 a39 37.4 0 1 1 0 74.8 a39 37.4 0 1 1 0 -74.8Z ' +
+    'M1139 390 L1157 401 L1125 492 Q1134 492 1133 501 H1071 V490 H1081Z ' +
+    'M1179 400 L1197 390 L1249 479 L1246 501 H1204 V494 H1212 Q1197 443 1179 400Z ' +
+    'M1241 456 Q1241 452 1247 449 Q1283 431 1309 409 L1315 410 V501 H1244 L1246 472 Q1241 469 1241 456Z')
 
   return function drawWheel(ctx, timeSeconds) {
-    ctx.save()
     ctx.drawImage(back, left, top)
-    const angle = timeSeconds * (2 * Math.PI / 45)
+    const angle = (timeSeconds % 45) * turn / 45
     for (let i = 0; i < cabins.length; i++) {
-      const a = angle + i * 2 * Math.PI / cabins.length
+      const a = angle + i * turn / cabins.length
       const dx = Math.sin(a) * rx
       const dy = -Math.cos(a) * ry
       ctx.save()
       ctx.translate(cx, cy)
       ctx.rotate(Math.atan2(dy, dx))
-      const sheen = ctx.createLinearGradient(0, -8, 0, 8)
+      const sheen = ctx.createLinearGradient(0, -7, 0, 7)
       sheen.addColorStop(0, '#ae211b')
-      sheen.addColorStop(.36, '#fa6659')
-      sheen.addColorStop(.72, '#e54438')
-      sheen.addColorStop(1, '#aa2316')
+      sheen.addColorStop(.36, '#ff6650')
+      sheen.addColorStop(.72, '#e54427')
+      sheen.addColorStop(1, '#ad240f')
       ctx.fillStyle = sheen
-      ctx.fillRect(0, -8, Math.hypot(dx,dy), 16)
+      ctx.fillRect(0, -7, Math.hypot(dx,dy), 14)
       ctx.restore()
-      ctx.drawImage(cabins[i], cx + dx - 36, cy + dy - 24, 72, 66)
+      ctx.drawImage(cabins[i], cx + dx - 30.5, cy + dy - 22, 61, 56)
     }
     ctx.drawImage(front, left, top)
-    ctx.restore()
   }
 }

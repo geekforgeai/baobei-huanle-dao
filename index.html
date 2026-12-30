@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#69c5f8">
-  <title>宝贝欢乐岛 5.6 · 亲子游戏大厅</title>
+  <title>宝贝欢乐岛 5.7 · 亲子游戏大厅</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="island.css">
   <link rel="stylesheet" href="games.css">
@@ -31,13 +31,9 @@
 <body>
 <main id="home" aria-label="宝贝欢乐岛">
   <div class="map" id="map">
-    <img id="art" src="island.png" width="1672" height="941" draggable="false" alt="宝贝欢乐岛，和家人一起探索五座小房子">
-    <canvas hidden id="life" width="1672" height="941" aria-hidden="true"></canvas>
-    <div id="lands" aria-label="五大乐园" role="group"></div>
-    <button id="openPinyin" aria-label="拼音乐园">
-      <span class="py-trio" aria-hidden="true"><i>ɑ</i><i>o</i><i>e</i></span>
-      <span class="py-sign">拼音乐园</span>
-    </button>
+    <img id="art" src="island.png" width="1448" height="1086" draggable="false" alt="宝贝欢乐岛，和家人一起探索六大乐园">
+    <canvas hidden id="life" width="1448" height="1086" aria-hidden="true"></canvas>
+    <div id="lands" aria-label="六大乐园" role="group"></div>
     <button id="welcome" aria-label="听小岛姐姐打招呼" title="听小岛姐姐打招呼"></button>
     <div class="tools">
       <button id="stars" aria-label="我的星星"><span id="count">0</span></button>
@@ -105,6 +101,7 @@
 <div id="notice" role="status"></div>
 <script src="wheel.js"></script>
 <script src="seesaw.js"></script>
+<script src="storybook.js"></script>
 <script src="scene.js"></script>
 <script src="games.js"></script>
 <script src="pairs.js"></script>

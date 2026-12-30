@@ -12,7 +12,7 @@ const snapshots=process.env.SHOTS!=='0'
 const regions=['森林乐园','智慧城堡','欢乐游乐场','创意小屋','亲子广场']
 const cases=[
   [1280,720,'home'],[390,844,'portrait'],[844,390,'mobile'],[1024,768,'tablet'],
-  [320,568,'mini'],[667,375,'short'],[768,1024,'pad'],[1440,900,'notebook']
+  [320,568,'mini'],[667,375,'short'],[568,320,'compact'],[768,1024,'pad'],[1440,900,'notebook']
 ]
 try{
   for(const [width,height,name] of cases){
@@ -34,23 +34,38 @@ try{
     await page.waitForTimeout(220)
     console.log(name,'scroll',await page.evaluate(()=>[document.body.scrollWidth-innerWidth,document.body.scrollHeight-innerHeight]))
     assert.equal(await page.locator('#count').textContent(),'0')
+    assert(await page.locator('.tools button').evaluateAll(buttons=>buttons.every(b=>{
+      const r=b.getBoundingClientRect()
+      return r.top>=0 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight
+    })),name+' clipped a tool')
     await shot('')
     const hits=await page.evaluate(()=>{
       const box=document.getElementById('map').getBoundingClientRect()
-      return [[945,490],[1230,491],[1150,505],[602,514],[299,475],[845,463],[1398,458],[450,795],[1100,790]].map(([x,y])=>
-        document.elementFromPoint(box.x+box.width*x/1672,box.y+box.height*y/941)?.closest('button')?.ariaLabel)
+      const points=[[845,547],[1160,549],[1220,624],[420,599],[299,535],[724,543],[1200,554],[340,844],[1130,849],
+        [632,678],[727,647],[812,670],[717,757],[728,850],[845,818],[428,516],[127,183],[1296,187],[1386,186]]
+      if(box.width<750){
+        // Small screens group both controls in a single larger pill.
+        const step=Math.max(44,box.width*.0725)
+        points.splice(-2,2,...[1.5,.5].map(n=>[1448*(.99-n*step/box.width),180]))
+      }
+      return points.map(([x,y])=>{
+        const button=document.elementFromPoint(box.x+box.width*x/1448,box.y+box.height*y/1086)?.closest('button')
+        return button?.id || button?.ariaLabel
+      })
     })
-    assert.deepEqual(hits,[regions[1],regions[2],regions[4],regions[3],...regions])
+    assert.deepEqual(hits,[regions[1],regions[2],regions[4],regions[3],...regions,...Array(6).fill('openPinyin'),regions[0],'stars','sound','settings'])
+    await click('#openPinyin')
+    assert.equal(await page.isVisible('#pinyinHub'),true)
+    await click('#pyBack')
     if(name==='home'){
-      console.log('zh voices',await page.evaluate(()=>speechSynthesis.getVoices().filter(v=>v.lang.includes('zh')&&v.localService).map(v=>v.name)))
-      await page.setViewportSize({width:1672,height:941})
+      await page.setViewportSize({width:1448,height:1086})
       for(const time of [0,1.2,3,5]){
         await page.evaluate(t=>{
           const canvas=document.getElementById('life'),g=canvas.getContext('2d'),img=document.getElementById('art')
-          if(!window.samples)window.samples=[createWheel(img),createSeesaw(img)]
+          if(!window.samples)window.samples=[createWheel(img),createSeesaw(img),createStorybook(img)]
           if(!window.testCanvas){
             window.testCanvas=document.createElement('canvas')
-            testCanvas.width=1672;testCanvas.height=941
+            testCanvas.width=1448;testCanvas.height=1086
             testCanvas.style='position:fixed;left:0;top:0;z-index:99'
             document.body.append(testCanvas)
           }
@@ -58,7 +73,7 @@ try{
           s.drawImage(img,0,0)
           for(const draw of samples){s.save();draw(s,t);s.restore()}
         },time)
-        if(snapshots)await page.screenshot({path:resolve(output,'motion'+time+'.png'),clip:{x:850,y:90,width:790,height:730},captureBeyondViewport:true})
+        if(snapshots)await page.screenshot({path:resolve(output,'motion'+time+'.png'),clip:{x:520,y:222,width:872,height:676},captureBeyondViewport:true})
       }
       await page.evaluate(()=>testCanvas.remove())
       await page.setViewportSize({width,height})

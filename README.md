@@ -1,4 +1,4 @@
-# 宝贝欢乐岛 · 亲子游戏大厅 5.6
+# 宝贝欢乐岛 · 亲子游戏大厅 5.7
 
 [在线玩宝贝欢乐岛](https://geekforgeai.github.io/baobei-huanle-dao/)
 
@@ -6,7 +6,7 @@
 
 ## 陪孩子逛一圈
 
-1. 点小狐狸、城堡、摩天轮、画室或跷跷板，进入一个区域。点码头上方的彩色气球，就到了拼音乐园。
+1. 点小狐狸、城堡、摩天轮、画室或跷跷板，进入一个区域。点码头上方的魔法绘本、漂浮的 ɑ、o、e 或「拼音乐园」招牌，就到了拼音乐园。
 2. 带绿色播放标记的游戏已经开放。点卡片，选择难度，再按「开始游戏」。每张卡片初次打开会点亮一颗探索星。左上角的星星可以打开收集册。
 3. 点左箭头返回上一页，右上角的叉会关掉卡片。拼音乐园左上角的箭头会带你回到小岛。键盘可以用 Tab、回车和 Esc。
 4. 喇叭控制所有声音。齿轮可以单独控制讲解、动画和浏览器支持的全屏显示。
@@ -70,7 +70,13 @@
 
 ## 放到 iPad 上
 
-联网时可以用 Safari 打开游戏网址。离线玩时，可以把 [docs/index.html](docs/index.html) 下载到电脑，改名为“宝贝欢乐岛-5.6.html”，再把它发给微信文件传输助手。在 iPad 上存到「文件」，再用之前玩过的 HTML Pocket 导入。先保留 5.5。新导入的项目可能有单独的存档空间，星星和画册可能不会自动带过来。
+联网时可以用 Safari 打开游戏网址。离线玩时，可以把 [docs/index.html](docs/index.html) 下载到电脑，改名为“宝贝欢乐岛-5.7.html”，再把它发给微信文件传输助手。在 iPad 上存到「文件」，再用之前玩过的 HTML Pocket 导入。先保留原来的离线版。新导入的项目可能有单独的存档空间，星星和画册可能不会自动带过来。
+
+## 5.7 魔法绘本大厅
+
+横屏时，画室、魔法绘本和小熊跷跷板在同一排。三个拼音字母轮流升起，书页周围有六颗星光。点齿轮关闭「小岛动画」，绘本就会静止，仍能点开。首次打开时会读取系统的「减少动态效果」偏好。
+
+这个版本沿用原有的游戏编号、星星存档和配音。在同一个网址、同一浏览器中更新可以延续进度。切换域名、浏览器或本地文件后，进度可能不同。
 
 ## 5.6 验收记录
 
@@ -98,12 +104,12 @@
 
 ## 维护
 
-- 开发入口为 [index.html](index.html)。界面和游戏分区在 `lobby.js`、`island.css`。动画使用 `scene.js`、`wheel.js` 和 `seesaw.js`，定位基准为 1672 × 941。
+- 开发入口为 [index.html](index.html)。界面和游戏分区在 `lobby.js`、`island.css`。大厅动画使用 `scene.js`、`storybook.js`、`wheel.js` 和 `seesaw.js`，定位基准为 1448 × 1086。拼音子地图仍用原来的 1672 × 941 坐标。
 - 在本目录中用 `node bundle.mjs --compact` 生成适合传输的离线文件。打包时用 FFmpeg 的 libwebp 编码器把 7 张插画以原尺寸压缩，音频直接嵌入。`node bundle.mjs` 只依赖 Node.js，保留 PNG，生成的文件较大。两种命令都输出 `宝贝欢乐岛.html`，已交付的版本在 `传到iPad` 中独立保留。
 - 游戏舞台和计分由 `games.js` 管理，十八款游戏分别位于 `pairs.js`、`spot.js`、`fruit.js`、`puzzle.js`、`maze.js`、`mole.js`、`race.js`、`blocks.js`、`paint.js`、`drums.js`、`act.js`、`duel.js`、`balloons.js`、`friends.js`、`train.js`、`tones.js`、`pictures.js`、`trace.js` 及对应的样式文件。用本地文件方式打开开发入口时，画板印章使用系统动物图标，避免跨文件图片影响画布导出。正式单文件使用内嵌的动物插画。
 - `voice-clips.js`、`pinyin-clips.js`、`phonics-clips.js` 与 `learn-clips.js` 保存按用途命名的 202 段小岛姐姐普通话 MP3 和字幕。用 Sound 按已选定的 AI 音色制作，按句剪辑并调整响度。小火车的拼读由对应的声母、带调韵母和音节录音组成。部分单音经过音高校正。「八、拔、把、爸」取自 5.2 的自然版试听。配音文本清单见 [voice-lines.json](voice-lines.json)。播放时优先用 Web Audio，失败时用本地音频元素，不调用系统朗读。
 - 用 `node check.mjs` 测试大厅，用 `node game-check.mjs` 测试前三款游戏，用 `node castle-check.mjs` 测试智慧城堡，用 `node play-check.mjs` 测试 4.3 的三款游戏和车库存储，用 `node paint-check.mjs` 检查长画作、画册和 PNG 导出，用 `node family-check.mjs` 测试 4.4 的三款游戏、遮题和双指触摸，用 `node voice-check.mjs` 检查录音、切换、静音和八张拼图的轮换。测试需要 Chrome 和开发依赖 playwright-core，截图保存在 `.review/`。运行大厅本身不需要 Node.js。
-- `pinyin.js` 与 `pinyin.css` 管理拼音乐园入口、发音练习和地图。`node pinyin-check.mjs`、`node phonics-check.mjs` 和 `node learn-check.mjs` 分别检查 5.6 单文件中三组拼音游戏。覆盖十八档通关、单音解码、错配、提示、重听、拖动、静音、重开、转屏和存档。设置 `SOURCE=1` 可改测开发入口。`node trace-check.mjs` 单独核对 14 个字母的全部笔画。轨迹以四线格坐标绘制，位置和笔顺参照[小学拼音书写笔顺与四线格位置](https://www.sohu.com/a/644901486_121124334)。
+- `pinyin.js` 与 `pinyin.css` 管理拼音乐园入口、发音练习和地图。`node pinyin-check.mjs`、`node phonics-check.mjs` 和 `node learn-check.mjs` 分别检查当前单文件中三组拼音游戏。覆盖十八档通关、单音解码、错配、提示、重听、拖动、静音、重开、转屏和存档。设置 `SOURCE=1` 可改测开发入口。`node trace-check.mjs` 单独核对 14 个字母的全部笔画。轨迹以四线格坐标绘制，位置和笔顺参照[小学拼音书写笔顺与四线格位置](https://www.sohu.com/a/644901486_121124334)。
 - `node ipad-check.mjs` 核对交付包、图片、平板尺寸和六款拼音游戏的转屏操作。`node progress-check.mjs` 验证星星、设置与存储异常。两者均支持 `CHANNEL=webkit`。WebKit 使用静音模式检查界面、操作和存档。完整通关测试在 Chrome 中运行。
 - `node rotate-check.mjs` 检查原有 12 款游戏运行中转屏，包括未翻牌面的截图、画板线条和题卡遮挡。装有 Playwright 的 WebKit 时，可设置 `CHANNEL=webkit` 运行同一组测试。WebKit 测试用触摸轻点和鼠标拖动，Chrome 测试使用触摸轻点和拖动。`node voice-check.mjs` 在 Chrome 里分别测试 Web Audio 和 HTML 音频播放。
 

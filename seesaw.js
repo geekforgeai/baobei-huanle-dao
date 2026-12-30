@@ -1,103 +1,103 @@
-// The two riders and the seats move as a single rigid body around the axle.
-// All paths use the original 1672 × 941 artwork's coordinates.
+// Coordinates are in the 1448 × 1086 home illustration. Both bears and
+// their plank turn together on the axle behind the fixed star bracket.
 window.createSeesaw = function createSeesaw(img) {
-  const x = 900, y = 475, width = 390, height = 274
-  const axleX = 1106, axleY = 687
-
+  const x = 978, y = 582, width = 315, height = 215
+  const axleX = 1139, axleY = 747
   function layer(paint) {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const c = canvas.getContext('2d')
+    const surface = document.createElement('canvas')
+    surface.width = width
+    surface.height = height
+    const c = surface.getContext('2d')
     c.translate(-x, -y)
     paint(c)
-    return canvas
+    return surface
   }
 
   const riders = new Path2D(`
-    M 941 580 Q 953 570 969 567
-    C 979 548 1006 555 1007 577
-    C 1022 592 1038 619 1014 639
-    Q 1031 638 1032 651 Q 1037 655 1036 673
-    Q 1070 663 1111 662 L 1111 651
-    Q 1094 633 1128 616
-    Q 1093 601 1096 570 Q 1093 546 1103 525
-    C 1092 496 1120 479 1143 495 Q 1158 493 1171 495
-    C 1185 472 1221 491 1218 514
-    Q 1238 533 1238 557 Q 1238 575 1226 589
-    C 1256 610 1279 647 1263 674
-    Q 1285 680 1281 697 Q 1280 707 1259 709
-    L 1232 712 Q 1226 720 1208 719 Q 1187 732 1170 715
-    L 1163 706 L 1060 714 L 985 723
-    C 947 727 925 725 925 710 Q 918 691 946 687
-    Q 944 674 953 653 Q 924 647 925 617
-    C 898 609 915 567 941 580 Z`)
+    M1008 655 Q1017 649 1027 647
+    C1032 635 1050 637 1052 652
+    C1069 662 1080 688 1059 703
+    Q1073 703 1075 712 Q1080 714 1080 730
+    L1153 723 Q1152 718 1155 712
+    Q1145 692 1175 686
+    C1154 677 1142 659 1150 647 Q1148 630 1159 614
+    C1148 597 1171 577 1189 595 Q1200 592 1210 593
+    C1224 572 1255 590 1248 610
+    C1267 631 1266 655 1247 670
+    Q1253 671 1255 678 C1272 693 1279 716 1270 732
+    Q1284 735 1282 746 Q1282 755 1257 757
+    L1237 759 Q1234 763 1229 763 Q1213 778 1192 754
+    L1045 766.5 Q997 773 990 760 Q986 748 1010 742
+    Q1004 733 1014 713 Q983 707 991 679
+    C979 672 987 650 1008 655 Z`)
 
-  // Reconstruct just the occluded grass and curved back edge of the stage.
-  // This is cached once so animation doesn't need pixel reads or filters.
-  const backdrop = layer(c => {
-    for (let i = x; i < x + width; i += 54) {
-      for (let j = y; j < 670; j += 80) {
-        c.drawImage(img, 1039, 558, 54, 80, i, j, 54, 80)
-      }
-    }
-    c.fillStyle = '#fde9bd'
-    c.fill(new Path2D('M1248 657 Q1272 656 1290 632 L1290 695 H1248 Z'))
-
-    function rim(rx, ry, color) {
-      c.beginPath()
-      c.ellipse(1107, 722, rx, ry, 0, 0, Math.PI * 2)
-      c.fillStyle = color
-      c.fill()
-    }
-    rim(260, 75, '#eee5ff')
-    rim(259, 74, '#e2cff9')
-    rim(258, 71, '#dbbff5')
-    rim(256, 68, '#c49ae6')
-    rim(254, 67, '#b891d7')
-    rim(244, 64, '#a883c8')
-    rim(233, 60, '#9370b3')
-    const floor = c.createLinearGradient(0, 663, 0, 745)
-    floor.addColorStop(0, '#f8cce8')
-    floor.addColorStop(0.50, '#e4c2e9')
-    floor.addColorStop(0.75, '#ae9ed3')
-    floor.addColorStop(1, '#927bac')
-    rim(230, 59, floor)
-  })
-
+  // Replace only the covered area of lawn and platform. The exposed grass
+  // strip in the middle has the same sunlight and texture at every height.
   const empty = layer(c => {
     c.fill(riders)
-    c.lineWidth = 9
+    c.lineWidth = 4
     c.lineJoin = 'round'
     c.stroke(riders)
+    // The rim light on the adult's back ear extends into the lawn.
+    c.fill(new Path2D('M1151 617 Q1144 586 1172 584 Q1193 583 1195 608 Z'))
+    c.globalAlpha = .45
+    c.lineWidth = 6
+    c.stroke(riders)
+    c.globalAlpha = 1
     c.globalCompositeOperation = 'source-in'
+    const backdrop = layer(b => {
+      for (let i = x; i < x + width; i += 60) {
+        b.drawImage(img, 1084, y, 60, 130, i, y, 60, 130)
+        b.drawImage(img, 1084, 669, 60, 44, i, 712, 60, 44)
+      }
+      b.fillStyle = '#ffe5ba'
+      b.fill(new Path2D('M982 630 L1028 654 L1014 679 L982 662 Z M1240 624 L1277 616 L1280 637 L1242 651 Z'))
+      function rim(rx, ry, color) {
+        b.beginPath()
+        b.ellipse(1138, 777, rx, ry, 0, 0, Math.PI * 2)
+        b.fillStyle = color
+        b.fill()
+      }
+      rim(172, 64, '#f0d9ff')
+      rim(172, 63, '#e4bcf8')
+      rim(171, 58, '#d0a5ed')
+      rim(167, 56, '#bc8edd')
+      rim(164, 50, '#af7ed7')
+      rim(160, 49, '#9c6ace')
+      rim(158, 47, '#8356b7')
+      const floor = b.createLinearGradient(0, 737, 0, 780)
+      floor.addColorStop(0, '#c4aada')
+      floor.addColorStop(.35, '#cbb3e4')
+      floor.addColorStop(.66, '#af98dc')
+      floor.addColorStop(.84, '#8374bd')
+      floor.addColorStop(1, '#544987')
+      rim(158, 44, floor)
+      b.fillStyle = '#4d2b81'
+      b.fill(new Path2D('M1071 774 L1083 749 H1119 L1090 787 Z'))
+    })
     c.drawImage(backdrop, x, y)
   })
 
   const beam = layer(c => {
     c.clip(riders)
     c.drawImage(img, x, y, width, height, x, y, width, height)
-    // Continue the yellow plank behind the fixed purple star bracket.
-    const plank = c.createLinearGradient(1100, 681, 1102, 711)
-    plank.addColorStop(0, '#fff688')
-    plank.addColorStop(.35, '#ffe04b')
-    plank.addColorStop(1, '#f6ba0a')
+    // Continue the plank behind the star before tilting it.
+    const plank = c.createLinearGradient(1139, 733, 1141, 758)
+    plank.addColorStop(0, '#ffef8c')
+    plank.addColorStop(.22, '#fff886')
+    plank.addColorStop(.32, '#ffda2c')
+    plank.addColorStop(.85, '#ffd12c')
+    plank.addColorStop(1, '#f8ad0c')
     c.fillStyle = plank
-    c.fill(new Path2D('M1057 715 Q1072 680 1105 680 Q1133 680 1148 711 L1057 717 Z'))
+    c.fill(new Path2D('M1098 763 Q1114 736 1138 736 Q1157 736 1173 756 L1098 763 Z'))
   })
-
   const front = layer(c => {
-    // Keep both the foreground pivot and the adjoining red sign stationary.
-    c.clip(new Path2D(`
-      M1049 749 C1055 717 1071 682 1104 682
-      C1136 682 1150 715 1156 749 Z
-      M1204 483 Q1216 493 1221 508 Q1236 518 1262 519 L1262 475 H1204 Z`))
+    c.clip(new Path2D('M1088 794 C1096 761 1114 738 1139 738 C1163 738 1180 764 1185 794 Z'))
     c.drawImage(img, x, y, width, height, x, y, width, height)
   })
 
   return function draw(ctx, timeSeconds) {
-    const angle = 0.076 * (1 - Math.cos(timeSeconds * 1.8))
-    ctx.save()
+    const angle = .077 * (1 - Math.cos(1.8 * timeSeconds))
     ctx.drawImage(empty, x, y)
     ctx.save()
     ctx.translate(axleX, axleY)
@@ -105,6 +105,5 @@ window.createSeesaw = function createSeesaw(img) {
     ctx.drawImage(beam, x - axleX, y - axleY)
     ctx.restore()
     ctx.drawImage(front, x, y)
-    ctx.restore()
   }
 }

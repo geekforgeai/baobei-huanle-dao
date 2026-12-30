@@ -1,18 +1,7 @@
 /* Our single-storey ɑ uses a straight stem even when a device substitutes Greek alpha. */
 @font-face{font-family:IslandSingle;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkjhRsgAAAEoAAAAYGNtYXAADAKkAAABkAAAADRnbHlmgJCLrQAAAcwAAABYaGVhZDBIOdsAAACsAAAANmhoZWEGCAHHAAAA5AAAACRobXR4BPwAGQAAAYgAAAAIbG9jYQAsAAAAAAHEAAAABm1heHAABQAfAAABCAAAACBuYW1l1hwXqAAAAiQAAAECcG9zdG12bcIAAAMoAAAALAABAAAAAQAAFH1uG18PPPUAAwPoAAAAAOdZ+3UAAAAA51n7dQAZ//MCZAIeAAAAAwACAAAAAAAAAAEAAAOJ/ywAAAKAABkAGAJkAAEAAAAAAAAAAAAAAAAAAAACAAEAAAACAB0AAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJ+ArwABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAPz8/PwAAAlECUQOJ/ywAAAOJANQAAAAAAAAAAAAAAAAAAAAgAAACgAAAAnwAGQAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAACUf//AAACUf///bAAAQAAAAAAAAAAACwAAAACABn/8wJkAh4AFAAcAAABJiMiERAzMjcWMzI1NCcmNRE0IyIDNDMyFRQjIgGLR1XW12lHI1tGMiRCPetxdnZxAdpE/uj+7lFSPzELBjEBMUj+6pyZnQAAAAAIAGYAAQAAAAAAAQANAAAAAQAAAAAAAgAEAA0AAQAAAAAABAASABEAAQAAAAAABgARACMAAwABBAkAAQAaADQAAwABBAkAAgAIAE4AAwABBAkABAAkAFYAAwABBAkABgAiAHpJc2xhbmQgU2luZ2xlQm9sZElzbGFuZCBTaW5nbGUgQm9sZElzbGFuZFNpbmdsZS1Cb2xkAEkAcwBsAGEAbgBkACAAUwBpAG4AZwBsAGUAQgBvAGwAZABJAHMAbABhAG4AZAAgAFMAaQBuAGcAbABlACAAQgBvAGwAZABJAHMAbABhAG4AZABTAGkAbgBnAGwAZQAtAEIAbwBsAGQAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAECBWFscGhh) format("truetype");font-weight:100 900;unicode-range:U+0251}
 #play[data-game="12"] #gamePrompt{font-family:IslandSingle,"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
-/* The balloon sign fills the gap between the easel and seesaw. */
 #home[hidden],#pinyinHub[hidden]{display:none}
-#openPinyin{position:absolute;left:38.9%;width:17.7%;top:56.6%;height:28%;border-radius:40%;z-index:2;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 .48cqw .24cqw #386b2b70)}
-#openPinyin:active{transform:translateY(.3cqw)}
-.py-sign{position:relative;display:block;width:100%;font-size:2.67cqw;line-height:1.44;letter-spacing:.035em;font-weight:1000;background:linear-gradient(#fffffa,#ffeab7);border:.48cqw solid #14baae;border-radius:10cqw;color:#123154;box-shadow:0 -.15cqw .1cqw #07897b inset,0 .26cqw .18cqw white inset,0 .34cqw #057d72,0 -.13cqw .12cqw #fff;text-shadow:0 .12cqw #fff}
-.py-trio{display:flex;position:absolute;inset:0 7% 28%;justify-content:center;align-items:flex-start;animation:float-sign 3.6s ease-in-out infinite}
-.py-trio i{background:radial-gradient(ellipse at 27% 16%,#fffc 0%,#fff5 6%,transparent 22%),radial-gradient(ellipse at 46% 35%,var(--lit),var(--base) 62%,var(--shade) 83%);position:relative;width:39%;flex:none;aspect-ratio:.92;display:grid;place-items:center;border-radius:50% 50% 49% 51%;color:#fff9ee;font:900 4.42cqw/1 IslandSingle,Arial,sans-serif;box-shadow:inset 0 .23cqw .24cqw #fffd,inset -.23cqw -.36cqw .52cqw #0002,.17cqw .24cqw .26cqw #82361763;text-shadow:.1cqw .22cqw .14cqw #76370d73;--lit:#ff8588;--base:#fa453d;--shade:#ac1712;transform:rotate(-12deg);margin-top:12%}
-.py-trio i:after{content:"";position:absolute;bottom:-75%;height:80%;width:4%;background:#f7e3a9;border-radius:1em;z-index:-1;box-shadow:.1cqw 0 #a97639}
-.py-trio i:nth-child(2){--lit:#ffea6e;--base:#ffbd03;--shade:#d97803;transform:rotate(.1deg);margin:0 -6% 0}
-.py-trio i:nth-child(3){--lit:#59dfff;--base:#0ca0e4;--shade:#006cbd;transform:rotate(12deg)}
-@keyframes float-sign{50%{translate:0 3%}}
-@media(hover:hover){#openPinyin:hover{filter:brightness(1.09) drop-shadow(0 .45cqw .28cqw #386b2b85)}}
 #pinyinHub{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;overflow:hidden;background:linear-gradient(#55b6f8 15%,#9be2ff 45%,#30d2dc 84%,#24c7d0)}
 .py-map{position:relative;width:min(100vw,177.683vh);width:min(100vw,177.683dvh);aspect-ratio:1672/941;container-type:inline-size;flex:none}
 #pyArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -61,7 +50,6 @@
   .py-row:first-child button{box-shadow:0 4px #faa04b,0 6px 6px #1958852b}
 }
 @media(max-width:540px) and (orientation:portrait){
-  #openPinyin{height:31%;top:55.4%;width:19.4%;left:38.1%}.py-sign{font-size:3cqw}
   .py-map{margin-top:48px}
   .py-tools{position:absolute;top:-48px;inset-inline:2vw}
   .py-tools button,#pyStars{height:41px;width:41px;top:0}#pyStars{width:70px;left:48px}#pySound{right:49px}

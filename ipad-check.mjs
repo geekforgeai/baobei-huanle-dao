@@ -16,7 +16,7 @@ for(const [,n] of entry.matchAll(/<(?:script src|link rel="stylesheet" href)="([
   assert(html.includes(normalize(readFileSync(local(n),'utf8')).trim()),'Outdated '+n)
 }
 const {CHANNEL='chrome',SHOTS}=process.env
-const dest=local('.review/final56/')
+const dest=local('.review/final57/')
 mkdirSync(dest,{recursive:true})
 const browser=CHANNEL==='webkit'?await webkit.launch({headless:true}):await chromium.launch({headless:true,channel:CHANNEL})
 try{
@@ -38,13 +38,41 @@ try{
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
   }
   await page.goto(url.href)
-  assert((await page.title()).includes('5.6'))
+  assert((await page.title()).includes('5.7'))
   assert.deepEqual(await page.evaluate(async()=>{
     await document.fonts.ready
     await Promise.all([...document.images].map(i=>i.decode()))
     return [document.images.length,[...document.images].every(i=>i.src.startsWith('data:image/')&&i.naturalWidth>0),
       Object.keys(window.islandGames).length,Object.keys(window.islandClips).length]
   }),[7,true,18,202])
+  // Render only the new layer. Sea glints and the moving rides must not
+  // generate false positives for a stationary book.
+  const motion=await page.evaluate(()=>{
+    const img=document.querySelector('#art')
+    const c=document.createElement('canvas')
+    c.width=410;c.height=320
+    const g=c.getContext('2d',{willReadFrequently:true})
+    g.translate(-520,-580)
+    const book=createStorybook(img)
+    const patches=[[604,630,80,82],[690,600,72,96],[775,630,75,84],
+      [567,620,35,35],[555,667,27,31],[647,595,25,27],[833,608,25,25],
+      [854,644,15,15],[863,665,25,25],[550,737,344,61],[589,806,267,76]]
+    const frames=[0,.45,.9,1.4,1.9,2.3,2.83].map(t=>{
+      g.drawImage(img,0,0);book(g,t)
+      return patches.map(([x,y,w,h])=>g.getImageData(x-520,y-580,w,h).data)
+    })
+    return frames[0].map((pixels,i)=>Math.max(...frames.slice(1).map(f=>{
+      let changed=0
+      for(let j=0;j<pixels.length;j+=4)
+        if(Math.abs(pixels[j]-f[i][j])+Math.abs(pixels[j+1]-f[i][j+1])+Math.abs(pixels[j+2]-f[i][j+2])>25)changed++
+      return changed
+    })))
+  })
+  assert(motion.slice(0,3).every(n=>n>900),'A letter stopped floating '+motion)
+  assert(motion.slice(3,9).every(n=>n>5),'A star stopped twinkling '+motion)
+  assert.deepEqual(motion.slice(9),[0,0],'The book or sign moved')
+  assert.equal(await el('#life').isVisible(),false,'Reduced motion should show the still illustration')
+  console.log(CHANNEL,'three moving letters, six glowing stars and fixed pages OK')
   const fits=async s=>{
     const clipped=await el(s).evaluateAll(nodes=>nodes.filter(b=>{
       const r=b.getBoundingClientRect()

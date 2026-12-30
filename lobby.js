@@ -2,12 +2,13 @@
 ;(() => {
   const $ = id => document.getElementById(id)
   const places = [
-    {name:'森林乐园',color:'#368653',pale:'#d6f8c5',games:[0,1],box:[95,81,460,439],sign:[211,425,297,90]},
-    {name:'智慧城堡',color:'#346eb8',pale:'#d7eeff',games:[2,3,4],box:[606,155,458,366],sign:[689,421,301,92]},
-    {name:'欢乐游乐场',color:'#ca5034',pale:'#ffe6c4',games:[5,6,7],box:[1172,118,441,400],sign:[1199,422,341,89]},
-    {name:'创意小屋',color:'#b94662',pale:'#ffe1df',games:[8,9],box:[248,519,411,347],sign:[258,754,373,96]},
-    {name:'亲子广场',color:'#7851b4',pale:'#f1e4ff',games:[10,11],box:[875,522,482,337],sign:[943,747,365,101]}
+    {name:'森林乐园',color:'#368653',pale:'#d6f8c5',games:[0,1],box:[69,207,426,375],sign:[184,502,254,78]},
+    {name:'智慧城堡',color:'#346eb8',pale:'#d7eeff',games:[2,3,4],box:[524,266,404,317],sign:[598,502,261,77]},
+    {name:'欢乐游乐场',color:'#ca5034',pale:'#ffe6c4',games:[5,6,7],box:[994,227,413,355],sign:[1039,501,298,79]},
+    {name:'创意小屋',color:'#b94662',pale:'#ffe1df',games:[8,9],box:[161,582,333,319],sign:[191,804,274,85]},
+    {name:'亲子广场',color:'#7851b4',pale:'#f4e4ff',games:[10,11],box:[953,582,374,319],sign:[987,804,278,85]}
   ]
+  const magicBook={name:'拼音乐园',box:[524,586,404,315],sign:[584,805,280,84]}
   const cards = [
     ['动物翻翻乐','轮流翻开两张牌，帮一样的小动物找到朋友。','你学猫叫，我学狗叫。交换一下，还记得对方的声音吗？'],
     ['火眼金睛','仔细看两幅图，找找哪里不一样。','闭上眼睛，让家人悄悄挪动一件玩具。睁眼找找，什么变了？'],
@@ -347,21 +348,22 @@
       pop(!collected.has(id));show({type:'card',id})
     }else if(btn!==sounds&&!btn.closest('#pinyinHub')&&btn.dataset.pref!=='sound')pop()
   })
-  const px=(x,y,w,h)=>'left:'+x/16.72+'%;top:'+y/9.41+'%;width:'+w/16.72+'%;height:'+h/9.41+'%'
-  places.forEach((place,id)=>{
+  // The illustration includes the green arrows. Each picture and sign share a touch target.
+  const art=$('life')
+  function addDoor(place,id){
     const button=document.createElement('button'), glow=document.createElement('span')
     const [x,y,w,h]=place.box,[sx,sy,sw,sh]=place.sign
     button.className='land';button.setAttribute('aria-label',place.name)
-    button.style.cssText=px(x,y,w,h)
+    button.style.cssText='left:'+100*x/art.width+'%;top:'+100*y/art.height+'%;width:'+100*w/art.width+'%;height:'+100*h/art.height+'%'
     glow.className='glow'
-    if(place.games.some(i=>window.islandGames[i])){
-      glow.innerHTML='<i class="ready-game" aria-hidden="true">'+icon('play')+'</i>'
-    }
     glow.style.cssText='left:'+(sx-x)*100/w+'%;top:'+(sy-y)*100/h+'%;width:'+sw*100/w+'%;height:'+sh*100/h+'%'
     button.append(glow)
-    button.onclick=()=>show({type:'area',id})
+    if(place===magicBook)button.id='openPinyin'
+    else button.onclick=()=>show({type:'area',id})
     $('lands').append(button)
-  })
+  }
+  places.forEach(addDoor)
+  addDoor(magicBook)
   $('stars').insertAdjacentHTML('afterbegin',icon('star'))
   $('settings').innerHTML=icon('gear')
   $('welcome').onclick=()=>speak('welcome',true)
