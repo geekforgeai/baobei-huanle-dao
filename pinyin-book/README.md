@@ -69,6 +69,6 @@ node pinyin-book/audio-check.mjs
 
 测试使用 `playwright-core` 和本机 Chrome。运行 `check.mjs` 前可将环境变量 `CHANNEL` 设为 `webkit` 复查布局、指针交互、旋转和存档，需要有对应的 Playwright WebKit。连续触摸注入和实际音频解码测试使用 Chrome。可以设置环境变量 `ONLY_UNITS=ei,ui,ao,ou,iu,ie,ve,er` 限定本次新课，`ve` 是 üe 的内部标识。完整音频索引仍会检查。
 
-打包后运行 `node pinyin-book/online-check.mjs --preview` 可在本机用原有的两套大厅测试新版入口，不会写入发布目录。正式发布时，在大厅仓库根目录执行 `node bundle.mjs --pages` 会更新 `docs/index.html` 和 `docs/pinyin-book/index.html`，再执行 `node build-makers.mjs` 和 `node pinyin-book/online-check.mjs` 可验证腾讯云与 GitHub Pages 的两套相对路径。腾讯云 Makers 从相同网页中单独导出 8 张原图，配音仍保留在网页内。测试会把原图嵌回页面，验证与 GitHub Pages 的单文件内容一致。在线版目录的左上角返回大厅，“怎么玩”在设置里。下载版的左上角仍直接打开玩法说明。
+打包后运行 `node pinyin-book/online-check.mjs --preview` 可在本机用原有的两套大厅测试新版入口，不会写入发布目录。正式发布时，在大厅仓库根目录执行 `node bundle.mjs --pages` 会更新 `docs/index.html` 和 `docs/pinyin-book/index.html`，再执行 `node build-makers.mjs` 和 `node pinyin-book/online-check.mjs` 可验证腾讯云与 GitHub Pages 的两套相对路径。腾讯云 Makers 从相同网页中单独导出 8 张拼音书原图和 1 张游戏背景图，配音仍保留在网页内。测试会把原图嵌回页面，验证与 GitHub Pages 的单文件内容一致。在线版目录的左上角返回大厅，“怎么玩”在设置里。下载版的左上角仍直接打开玩法说明。
 
 进度和设置使用独立的本地存储键 `happy-island.pinyin-book.v1`。同一站点、同一浏览器可保留旧星星。独立文件路径、应用或域名变化时可能无法读取原有进度。不会修改原游戏大厅的记录。

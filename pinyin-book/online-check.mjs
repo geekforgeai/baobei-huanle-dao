@@ -17,16 +17,24 @@ for(const [folder,prefix] of sites){
     pages.set(prefix+path,path&&preview?preview:readFileSync(new URL('../'+folder+'/'+path+'index.html',import.meta.url)))
   }
 }
-// Verify the export losslessly, and serve only the art referenced by this book.
+// Restore external art and check both pages against the single-file builds.
 const images=new Map()
+function restoreArt(path,ext){
+  const data=readFileSync(new URL('../dist'+path,import.meta.url))
+  images.set(path,{data,ext})
+  return 'data:image/'+ext+';base64,'+data.toString('base64')
+}
+const home=pages.get('/').toString('utf8').replace(
+  /src="(\/meadow-[a-f0-9]{16}\.(webp|png))"/g,(_,path,ext)=>'src="'+restoreArt(path,ext)+'"')
 if(!preview){
+  assert.equal(images.size,1)
+  const expected=pages.get('/baobei-huanle-dao/').toString('utf8').replace(
+    'content="games/catalog.json"','content="https://games.zjxlink.cn/catalog.json"')
+  assert.ok(home===expected,'Makers lobby differs from Pages')
   const restored=pages.get('/pinyin-book/').toString('utf8').replace(
-    /url\("\/pinyin-book\/(art-[a-f0-9]{16}\.(webp|png))"\)/g,(_,name,ext)=>{
-      const data=readFileSync(new URL('../dist/pinyin-book/'+name,import.meta.url))
-      images.set('/pinyin-book/'+name,{data,ext})
-      return 'url("data:image/'+ext+';base64,'+data.toString('base64')+'")'
-    })
-  assert.equal(images.size,8)
+    /url\("(\/pinyin-book\/art-[a-f0-9]{16}\.(webp|png))"\)/g,(_,path,ext)=>
+      'url("'+restoreArt(path,ext)+'")')
+  assert.equal(images.size,9)
   assert.ok(restored===pages.get('/baobei-huanle-dao/pinyin-book/').toString('utf8'),'Makers book differs from Pages')
 }
 const server=createServer((req,res)=>{
@@ -74,6 +82,7 @@ try{
       }
 
       await page.goto(origin+prefix)
+      await page.locator('#meadow').evaluate(img=>img.decode())
       await tap('#openPinyin')
       await checkHits('.py-door',6)
       await checkHits('#pyMagicBook',1)
