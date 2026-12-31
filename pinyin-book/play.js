@@ -21,7 +21,7 @@ window.mountBookPlay = function mountBookPlay(root,api){
     g:[['m','g','l','x'],['g','k','h','d'],['g','q','p','d']],
     k:[['b','m','t','k'],['k','g','h','t'],['k','x','h','l']],
     h:[['h','s','q','t'],['h','g','k','f'],['h','n','m','k']],
-    j:[['x','b','j','s'],['j','q','x','g'],['j','i','l','y']],
+    j:[['x','b','j','s'],['j','q','x','g'],['j','i','l','t']],
     q:[['f','q','x','m'],['q','j','x','g'],['q','p','d','b']],
     x:[['j','m','d','x'],['x','j','q','s'],['x','k','y','s']],
     zh:[['zh','m','b','t'],['zh','z','h','r'],['zh','ch','sh','z']],
@@ -34,9 +34,18 @@ window.mountBookPlay = function mountBookPlay(root,api){
     // y/i and w/u sound alike in isolation. Don't require an audible distinction.
     y:[['t','y','m','d'],['y','w','j','l'],['y','j','x','v']],
     w:[['r','b','s','w'],['w','y','m','v'],['w','m','x','y']],
-    ai:[['ao','ei','ui','ai'],['ai','a','i','an'],['ai','ei','ie','iu']]
+    ai:[['ao','ei','ui','ai'],['ai','a','i','ao'],['ai','ei','ie','iu']],
+    // From familiar vowels to similar endings and reversed pairs.
+    ei:[['a','ei','o','ai'],['ei','e','i','ui'],['ei','ie','ai','er']],
+    ui:[['e','ai','ui','o'],['ui','u','i','ei'],['ui','iu','ei','ai']],
+    ao:[['ao','i','u','ei'],['ao','a','o','ai'],['ao','ou','ai','iu']],
+    ou:[['i','ai','e','ou'],['ou','o','u','ao'],['ou','iu','ao','ui']],
+    iu:[['o','iu','ai','e'],['iu','i','u','ou'],['iu','ui','ie','ou']],
+    ie:[['a','ou','ie','u'],['ie','i','e','iu'],['ie','ei','ve','er']],
+    ve:[['ve','a','o','ai'],['ve','v','e','ie'],['ve','ie','ei','er']],
+    er:[['i','ou','a','er'],['er','e','ei','o'],['er','ei','ie','ve']]
   }
-  const glyph=s=>s==='v'?'ü':s==='g'?'ɡ':s.replaceAll('a','ɑ')
+  const glyph=s=>s==='g'?'ɡ':s.replaceAll('a','ɑ').replaceAll('v','ü')
   const tips={
     i:'头上有一个点',u:'头上没有点',v:'头上有两个点',
     b:'右下有个圆肚皮',p:'右上有个圆肚皮',m:'并排两个小门洞',f:'小伞把朝上',
@@ -45,7 +54,11 @@ window.mountBookPlay = function mountBookPlay(root,api){
     j:'上面一点下面弯',q:'左上有个圆肚皮',x:'两条斜线打个叉',
     zh:'先找 z，再找 h',ch:'先找 c，再找 h',sh:'先找 s，再找 h',r:'小芽向右弯',
     z:'像个小闪电',c:'半圆开口朝右',s:'像条弯弯的小蛇',
-    y:'小树杈有长尾巴',w:'下面有两个尖尖'
+    y:'小树杈有长尾巴',w:'下面有两个尖尖',
+    ai:'ɑ 在左，i 在右',ei:'e 在左，i 在右',ie:'i 在左，e 在右',
+    ui:'u 在左，i 在右',iu:'i 在左，u 在右',
+    ao:'ɑ 后有个小圆圈',ou:'小圆圈后面是 u',
+    ve:'左边两点，右边 e',er:'e 后面跟着 r'
   }
   // A fixed upright skeleton keeps the distinctions clear across fonts:
   // l and i, j and i, single-storey ɡ and q, and the b/d/p/q family.

@@ -1,0 +1,32 @@
+/* Transparent illustrations are one 4 by 4 sheet. Keep every crop clear of its neighbours. */
+.for-ei .toy.character,.for-ui .toy.character,.for-ao .toy.character,.for-ou .toy.character,
+.for-iu .toy.character,.for-ie .toy.character,.for-ve .toy.character,.for-er .toy.character,
+.toy.example.for-ei,.toy.example.for-ui,.toy.example.for-ao,.toy.example.for-ou,
+.toy.example.for-iu,.toy.example.for-ie,.toy.example.for-ve,.toy.example.for-er{background-image:url("compounds.png")}
+.for-ei .toy.character{width:247px;height:227.17px;background-size:1035.91px 1035.91px;background-position:-8.26px -22.3px}
+.for-ui .toy.character{width:228.06px;height:247px;background-size:989.58px 989.58px;background-position:-254.89px -1.58px}
+.for-ao .toy.character{width:242.56px;height:247px;background-size:1114.17px 1114.17px;background-position:-563.3px -25.77px}
+.for-ou .toy.character{width:247px;height:183.57px;background-size:935.76px 935.76px;background-position:-688.76px -31.34px}
+.for-iu .toy.character{width:236.78px;height:247px;background-size:1068.06px 1068.06px;background-position:-17.03px -279.37px}
+.for-ie .toy.character{width:247px;height:215.84px;background-size:953.04px 953.04px;background-position:-234.08px -244.72px}
+.for-ve .toy.character{width:241px;height:247px;background-size:1075.48px 1075.48px;background-position:-551.46px -276.16px}
+.for-er .toy.character{width:229.99px;height:247px;background-size:1015.53px 1015.53px;background-position:-775.01px -254.29px}
+.toy.example.for-ei{width:194px;height:176.71px;background-size:802.89px 802.89px;background-position:-5.12px -415.53px}
+.toy.example.for-ui{width:194px;height:155.57px;background-size:765.02px 765.02px;background-position:-190.34px -402.03px}
+.toy.example.for-ao{width:177.57px;height:194px;background-size:792.43px 792.43px;background-position:-409.49px -391.79px}
+.toy.example.for-ou{width:178.15px;height:194px;background-size:795.02px 795.02px;background-position:-602.92px -398.14px}
+.toy.example.for-iu{width:192.72px;height:194px;background-size:805.55px 805.55px;background-position:-6.42px -603.84px}
+.toy.example.for-ie{width:194px;height:188.08px;background-size:824.66px 824.66px;background-position:-211.1px -627.38px}
+.toy.example.for-ve{width:194px;height:185.42px;background-size:827.47px 827.47px;background-position:-416.37px -630.17px}
+.toy.example.for-er{width:146.44px;height:194px;background-size:784.76px 784.76px;background-position:-614.54px -587.63px}
+.together .spell.tones{gap:32px;top:94px}
+#read .spell.tones .gem{min-width:125px;font-size:59px}
+.tones .gem[aria-pressed="true"]:not(.lit){outline:5px solid #ffcd4c;outline-offset:2px}
+.two-ducks{display:flex;gap:10px;justify-content:center;align-items:center;width:214px;height:154px}
+.two-ducks .toy{zoom:.6}
+.two-ducks .toy:last-child{transform:scaleX(-1)}
+.together.for-ve .spell{top:89px}
+.spelling-tip{top:207px;color:#995523;font-size:24px;white-space:nowrap;border-radius:22px;background:#ffeab8;padding:2px 18px;line-height:34px}
+.together.for-ve .visual-word{top:258px}
+.together.for-ve .gem:nth-child(3){font-size:58px!important}
+.together.for-er .visual-word{top:250px}

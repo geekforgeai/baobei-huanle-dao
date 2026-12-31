@@ -9,6 +9,10 @@
 #write .steps[data-count="3"] .step svg,
 #write .steps[data-count="4"] .step svg{width:89%;height:96px}
 #write .steps[data-count="4"] .stepName{font-size:22px}
+#write .steps[data-count="5"]{left:22px;right:22px;gap:11px}
+#write .steps[data-count="5"] .step svg{width:98%;height:90px}
+#write .steps[data-count="5"] .stepName{font-size:21px;white-space:nowrap}
+#write .steps[data-count="5"] .stepNum{font-size:22px;width:37px;height:37px;line-height:31px}
 #write .step.showing{border-color:#35c67d;box-shadow:0 4px #0f9d5c,0 0 18px #68eb8c}
 #write .padActions [hidden],#write .pad [hidden]{display:none}
 #write .padActions button:disabled{opacity:.53;cursor:default}

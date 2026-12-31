@@ -1,7 +1,7 @@
 // Exercise real prompt completion and interruptions in the packaged file, offline.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-const url=new URL('../传到iPad/魔法拼音书-6.6.4.3-三十音试玩版.html',import.meta.url)
+const url=new URL('../传到iPad/魔法拼音书-6.6.4.4-三十八音试玩版.html',import.meta.url)
 const initials=[
   ['p','a','pa'],['m','a','ma'],['f','a','fa'],
   ['d','a','da'],['t','i','ti'],['n','v3','nv'],['l','a','la'],
@@ -20,10 +20,25 @@ const lessons=[
   ['i','j','i','ji'],
   ['u','zh','u','zhu'],
   ['v','n','v3','nv'],
-  ...initials.map(([id,final,word])=>[id,id,final,word])
+  ...initials.map(([id,final,word])=>[id,id,final,word]),
+  ['ei','b','ei','bei'],
+  ['ui','g','ui','gui'],
+  ['ao','m','ao','mao'],
+  ['ou','d','ou','dou'],
+  ['iu','n','iu2','niu'],
+  ['ie','t','ie','tie'],
+  ['ve','x','ve','xue'],
+  ['er',null,null,'er']
 ]
-const withCue=new Set(['o','e','i','u','v',...initials.map(([id])=>id)])
-const finals={a:'ā',o:'ō',e:'ē',i:'ī',u:'ū',ai:'āi',v3:'ǚ',e4:'è',u2:'ú',a3:'ǎ'}
+const selected=process.env.ONLY_UNITS?process.env.ONLY_UNITS.split(',').map(id=>id.trim()):lessons.map(([id])=>id)
+assert.equal(new Set(selected).size,selected.length,'Duplicate lesson in ONLY_UNITS')
+for(const id of selected)assert.ok(lessons.some(([key])=>key===id),'Unknown lesson in ONLY_UNITS: '+id)
+const withCue=new Set(lessons.slice(4).map(([id])=>id))
+const finals={a:'ā',o:'ō',e:'ē',i:'ī',u:'ū',ai:'āi',v3:'ǚ',e4:'è',u2:'ú',a3:'ǎ',
+  ei:'ēi',ui:'uī',ao:'āo',ou:'ōu',iu2:'iú',ie:'iē',ve:'üē'}
+// er is an independent syllable with three tones here. It has no initial.
+const partsFor=(id,initial,final,word)=>id==='er'?['py_er','py_er3','py_er4']:['py_'+initial,'py_'+final,'train_'+word]
+const erWords=[['儿','word_child'],['耳','word_ear'],['二','word_two']]
 const errors=[]
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
 try{
@@ -48,18 +63,21 @@ try{
   const expected=new Set(['pyTry','pyYes','traceDot','traceArrow','win17'])
   for(const [id,initial,final,word] of lessons){
     if(withCue.has(id))expected.add('cue_'+id)
-    for(const key of ['py_'+id,'py_'+initial,'py_'+final,'verse_'+id,'train_'+word,'join_'+word,'word_'+word]){
+    const examples=id==='er'?erWords.map(([,key])=>key):['word_'+word]
+    for(const key of ['py_'+id,'verse_'+id,...partsFor(id,initial,final,word),'join_'+word,...examples]){
       expected.add(key)
     }
   }
-  assert.equal(lessons.length,30)
-  assert.equal(expected.size,170)
+  assert.equal(lessons.length,38)
+  assert.equal(expected.size,222)
   assert.deepEqual(Object.keys(clips).sort(),[...expected].sort())
   console.log('Decoded',expected.size,'clips, longest in ms',Math.max(...Object.values(clips)))
   let score=0
   for(const [id,initial,final,word] of lessons){
+    if(!selected.includes(id))continue
     await tap('[data-unit='+id+']')
-    await playing('py_'+id)
+    const single=id==='er'?'py_er3':'py_'+id
+    await playing(single)
     if(withCue.has(id)){
       await tap('#read .cue')
       await playing('cue_'+id)
@@ -74,14 +92,22 @@ try{
       return text.trim().replaceAll('ɑ','a').normalize('NFC')
     }))
     const onset=initial==='g'?'ɡ':initial
-    assert.deepEqual(labels,[onset,finals[final],onset+finals[final]],id+' displayed blend')
-    const parts=['py_'+initial,'py_'+final,'train_'+word]
+    const expectedLabels=id==='er'?['ér','ěr','èr']:[onset,finals[final],id==='ve'?'xuē':onset+finals[final]]
+    assert.deepEqual(labels,expectedLabels,id+' displayed sounds')
+    if(id==='er')assert.equal(await el('.visual-word').getAttribute('aria-label'),'耳')
+    const parts=partsFor(id,initial,final,word)
     for(const [i,part] of parts.entries()){
       await gems.nth(i).tap()
       await playing(part)
+      if(id==='er'){
+        assert.equal(await el('.visual-word').getAttribute('aria-label'),erWords[i][0])
+        await tap('.visual-word')
+        await playing(erWords[i][1])
+      }
     }
     await tap('#read .hero')
-    await playing('py_'+id)
+    await playing(single)
+    if(id==='er')assert.equal(await el('.visual-word').getAttribute('aria-label'),'耳')
     await p.waitForFunction(()=>!document.querySelector('#voice').dataset.playing)
     await tap('#listen')
     await playing('verse_'+id)
@@ -95,8 +121,9 @@ try{
     }
     await el('#join.readDone').waitFor()
     assert.equal(await el('#count').textContent(),String(++score))
+    if(id==='er')assert.equal(await el('.visual-word').getAttribute('aria-label'),'二')
     await tap('.visual-word')
-    await playing('word_'+word)
+    await playing(id==='er'?'word_two':'word_'+word)
     if(withCue.has(id)){
       await tap('[data-tab=play]')
       await playing('py_'+id)
@@ -153,6 +180,10 @@ try{
   // The slow player should light each block near its recorded onset, even after
   // the settings change and a trip back to the catalog.
   await tap('[data-unit=ai]')
+  if(!selected.includes('ai')){
+    await tap('#listen')
+    await el('#listen.readDone').waitFor()
+  }
   await tap('#join')
   await playing('join_pai')
   const cues=[]
@@ -170,7 +201,7 @@ try{
   }
   await el('#join.readDone').waitFor()
   await tap('#back')
-  assert.equal(await el('#count').textContent(),String(lessons.length))
+  assert.equal(await el('#count').textContent(),String(new Set([...selected,'ai']).size))
   console.log('Slow blend cues in audio time (ms)',cues)
 
   // Refuse all media playback, with no Web Audio API, in this isolated page.

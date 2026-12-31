@@ -59,10 +59,31 @@ const tones={i:'ī',u:'ū',e:'ē',v3:'ǚ',e4:'è',u2:'ú'}
 for(const [id,motto,final,word,han] of initials){
   units[id]={glyph:id==='g'?'ɡ':id,motto,cue:motto,initial:id,final,tone:tones[final],word,han}
 }
+// üe has its own spelling as a final. After x the two dots are omitted.
+const compounds=[
+  ['ei','ei','小贝壳','b','ei','ēi','bei','杯'],
+  ['ui','ui','向日葵','g','ui','uī','gui','龟'],
+  ['ao','ɑo','桃子甜','m','ao',null,'mao','猫'],
+  ['ou','ou','小海鸥','d','ou','ōu','dou','兜'],
+  ['iu','iu','溜冰鞋','n','iu2','iú','niu','牛'],
+  ['ie','ie','小蝴蝶','t','ie','iē','tie','贴'],
+  ['ve','üe','月儿弯','x','ve','üē','xue','靴']
+]
+for(const [id,glyph,motto,initial,final,tone,word,han] of compounds){
+  units[id]={glyph,motto,cue:motto,initial,final,tone,word,han}
+}
+// er forms a syllable by itself, with no initial or blending step.
+const erTones=[
+  {label:'ér',han:'儿',sound:'py_er',word:'child'},
+  {label:'ěr',han:'耳',sound:'py_er3',word:'ear'},
+  {label:'èr',han:'二',sound:'py_er4',word:'two'}
+]
+units.er={glyph:'er',motto:'小耳朵',cue:'小耳朵',word:'er',han:'耳'}
 const reviewPages=[
   ['声母 · 上','b p m f d t n l g k h'],
   ['声母 · 下','j q x zh ch sh r z c s y w'],
-  ['韵母','a o e i u v ai']
+  ['韵母 · 上','a o e i u v ai'],
+  ['韵母 · 下','ei ui ao ou iu ie ve er']
 ].map(([title,row])=>({title,letters:row.split(' ')}))
 const names={read:'读一读',write:'写一写',play:'玩一玩'}
 const pages=Object.keys(names),ids=reviewPages.flatMap(p=>p.letters)
@@ -97,9 +118,11 @@ function continueFrom(id){
   const i=ids.indexOf(id)
   return [...ids.slice(i),...ids.slice(0,i)].find(k=>!mastered(k))||id
 }
-const oldSet=['b','sh','a','o','e','i','u','v','ai']
-const finishedNine=oldSet.includes(start.current)&&oldSet.every(mastered)&&stars.size===oldSet.length*pages.length
-let current=ids.includes(start.current)&&!finishedNine?start.current:'p',mode='catalog',dispose,root,toastTimer
+// Keep the selected lesson for returning learners. The first unfinished
+// card after a full 30-lesson save is automatically ei (see continueFrom).
+const nine=['b','sh','a','o','e','i','u','v','ai']
+const finishedNine=nine.includes(start.current)&&nine.every(mastered)&&stars.size===nine.length*pages.length
+let current=finishedNine?'p':ids.includes(start.current)?start.current:'ei',mode='catalog',dispose,root,toastTimer
 const voice=window.bookSpeaker(byId('voice'),prefs)
 const star=(on,w=45)=>icon('goldStar',w,'-3 -3 66 66',on?'class="on" fill="url(#starColor)" stroke="#ec8e0c" stroke-width="2.8"':'fill="#e6dcca" stroke="#baaa8e" stroke-width="2.5"')
 const picture=(id,type)=>'<i aria-hidden="true" class="spr free '+type+' '+(id==='b'?(type==='glyph'?'bigB':'bear'):'lessons for-'+id)+'"></i>'
@@ -148,7 +171,7 @@ function award(){
   if(stars.has(key))return
   stars.add(key);save();sync()
   const full=pages.every(p=>stars.has(current+'-'+p))
-  notice(star(true,48)+(stars.size===valid.length?'三十个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
+  notice(star(true,48)+(stars.size===valid.length?'三十八个拼音都学完啦！':full?units[current].glyph+' 的三颗星星都亮啦！':names[mode]+'，点亮一颗星！'))
 }
 function catalog(root){
   window.mountBookCatalog(root,{units,current,open:openPage,completed,star})
@@ -179,10 +202,13 @@ function openPage(next,id=current){
 // component of the syllable and the complete blend separately.
 function readUnit(root,api){
   const {id,glyph}=api,{motto,initial,final,word,han,tone,cue}=units[id]
+  const standalone=id==='er'
+  const single=standalone?erTones[1].sound:'py_'+id
   const onset=initial==='g'?'ɡ':initial
   const apple=icon('apple',73,'0 0 73 77')
   const accent=final==='a3'?'accent third':'accent'
-  const vowel=tone||'<span class="'+accent+'">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':'')
+  const vowel=tone||'<span class="'+accent+'">'+(final==='u'?'u':'ɑ')+'</span>'+(final==='ai'?'i':final==='ao'?'o':'')
+  const spelling=id==='ve'?'xuē':onset+vowel
   const reused={n:'v',g:'e',j:'i',zh:'u'}
   const art=id==='b'?'<div class="applegroup">'+apple.repeat(8)+'</div>':
     id==='m'?picture('a','example'):
@@ -202,17 +228,20 @@ function readUnit(root,api){
     <button class="teach place">${motto}，<span class="syll">${[glyph,glyph,glyph].join(' ')}</span></button>
     ${listen('听一听')}
   </section>
-  <section class="sheet right together">
-    ${header('拼一拼')}
-    <div class="spell place ${glyph.length>1||initial.length>1?'wide':''}">
+  <section class="sheet right together for-${id}">
+    ${header(standalone?'读声调':'拼一拼')}
+    ${standalone?`<div class="spell place tones" aria-label="er 单独成音节">
+       ${erTones.map((t,i)=>'<button class="gem '+['redgem','','leaf'][i]+'">'+t.label+'</button>').join('')}
+    </div>`:`<div class="spell place ${glyph.length>1||initial.length>1?'wide':''}">
       <button class="gem redgem">${onset}</button>
       <div class="operator">+</div>
       <button class="gem">${vowel}</button>
       <svg width="49" viewBox="0 0 54 45"><path d="M6 23H46M31 7L47 23L31 39" fill="none" stroke="#708291" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <button class="gem leaf answer">${onset}${vowel}</button>
-    </div>
+      <button class="gem leaf answer">${spelling}</button>
+    </div>`}
+    ${id==='ve'?'<div class="spelling-tip place">ü 遇到 x，去掉两点</div>':''}
     <button class="visual-word ${id==='b'?'':'withToy'}" aria-label="${han}">${art}<span class="tian">${tian}</span></button>
-    ${listen('听拼读','spellListen')}
+    ${listen(standalone?'听声调':'听拼读','spellListen')}
   </section>`
   const left=root.querySelector('.learn .cta'),right=root.querySelector('.spellListen')
   const hero=root.querySelector('.hero'),gems=[...root.querySelectorAll('.gem')]
@@ -225,10 +254,23 @@ function readUnit(root,api){
     while(timers.length)clearTimeout(timers.pop())
     for(const el of root.querySelectorAll('.lit,.speaking,.reading'))el.classList.remove('lit','speaking','reading')
   }
+  const visual=root.querySelector('.visual-word')
+  let selectedTone=1
+  function selectTone(i){
+    selectedTone=i
+    const {han,word}=erTones[i]
+    const art=word==='two'?'<span class="two-ducks example" aria-hidden="true"><i class="toy example for-y"></i><i class="toy example for-y"></i></span>':
+      '<i class="toy example for-'+(word==='child'?'v':'er')+'" aria-hidden="true"></i>'
+    visual.setAttribute('aria-label',han)
+    visual.innerHTML=art+'<span class="tian"><strong>'+han+'</strong></span>'
+    gems.forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+  }
+  if(standalone)selectTone(selectedTone)
   function light(i){
+    if(standalone&&selectedTone!==i)selectTone(i)
     gems.forEach((el,n)=>el.classList.toggle('lit',n===i))
   }
-  const keys=['py_'+initial,'py_'+final,'train_'+word]
+  const keys=standalone?erTones.map(t=>t.sound):['py_'+initial,'py_'+final,'train_'+word]
   const mark=btn=>{
     btn.classList.add('readDone')
     if(left.classList.contains('readDone')&&right.classList.contains('readDone'))api.award()
@@ -264,15 +306,21 @@ function readUnit(root,api){
     if(btn===left&&!right.classList.contains('readDone'))right.classList.add('nudge')
     if(!complete)notice('声音没播出来，可以先看图练习')
   }
-  hero.onclick=()=>play('py_'+id,left)
-  if(example)example.onclick=()=>play('cue_'+id,null)
-  root.querySelector('.teach').onclick=left.onclick=()=>play('verse_'+id,left)
+  // The bunny's ears illustrate ěr. Restore the matching picture after
+  // a child has tried ér or èr on the other page.
+  function fromLeft(key,btn){
+    if(standalone&&selectedTone!==1)selectTone(1)
+    play(key,btn)
+  }
+  hero.onclick=()=>fromLeft(single,left)
+  if(example)example.onclick=()=>fromLeft('cue_'+id,null)
+  root.querySelector('.teach').onclick=left.onclick=()=>fromLeft('verse_'+id,left)
   right.onclick=()=>{right.classList.remove('nudge');play('join_'+word,right)}
   gems.forEach((el,i)=>el.onclick=()=>play(keys[i],null,i))
-  root.querySelector('.visual-word').onclick=()=>play('word_'+word,null,2)
+  visual.onclick=()=>standalone?play('word_'+erTones[selectedTone].word,null,selectedTone):play('word_'+word,null,2)
   root.addEventListener('pausebook',clear)
   root.addEventListener('soundchange',clear)
-  if(api.sound())play('py_'+id,null)
+  if(api.sound())play(single,null)
   return ()=>{clear();root.removeEventListener('soundchange',clear);root.removeEventListener('pausebook',clear)}
 }
 
@@ -315,7 +363,7 @@ function panelView(type,reviewIndex=reviewPages.findIndex(group=>group.letters.i
   if(type==='settings'){
     html=option('sound','声音')+option('slow','慢速跟读')+option('motion','小岛动画')+
       (hosted?'<button id="bookHelp" class="option">怎么玩<span>？</span></button>':'')+
-      '<p>魔法拼音书 · 6.6.4.3 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
+      '<p>魔法拼音书 · 6.6.4.4 · C 音色<br>'+(persistent?'星星保存在当前浏览器中':'本次关闭后，星星可能无法保留')+'</p>'
   }else if(type==='stars'){
     const group=reviewPages[reviewIndex]
     const pager=(id,label,arrow)=>'<button id="'+id+'" aria-label="'+label+'">'+arrow+'</button>'
@@ -326,7 +374,7 @@ function panelView(type,reviewIndex=reviewPages.findIndex(group=>group.letters.i
         pages.map(p=>'<span>'+star(completed(id,p))+names[p][0]+'</span>').join('')+'</button>').join('')+
       '</div><p>已经点亮 '+stars.size+' / '+valid.length+' 颗，点拼音可以复习。</p>'
   }else{
-    html='<p>选一张彩色卡片开始学习。带小锁的拼音还在准备中。</p><p>读一读　点“听一听”和“听拼读”，跟着念。点左页配图还可以听新课的例词。</p><p>写一写　从绿点出发，跟着箭头写。<br>玩一玩　听声音，找出三只气球。</p><button class="cta sky" id="gotIt">知道啦</button>'
+    html='<p>选一张彩色卡片开始学习。带小锁的拼音还在准备中。</p><p>读一读　点“听一听”和“听拼读”，跟着念。er 单独读，点“听声调”分清儿、耳、二。</p><p>写一写　从绿点出发，跟着箭头写。<br>玩一玩　听声音，找出三只气球。</p><button class="cta sky" id="gotIt">知道啦</button>'
   }
   panel.innerHTML='<button class="close" aria-label="关闭">×</button><h2 id="modalTitle">'+title+'</h2>'+html
   panel.querySelector('.close').onclick=closePanel

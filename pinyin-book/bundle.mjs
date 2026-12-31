@@ -16,9 +16,9 @@ function encode(file){
 const html=text('index.html')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,n)=>'<style>\n'+text(n).replace(/url\(["']([^"']+\.png)["']\)/g,(_,f)=>'url("'+encode(f)+'")')+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,n)=>'<script>\n'+text(n)+'\n</script>')
-if(sprites.size!==7||/https?:\/\/|<script src=|file:\/\/|sediment:|X-Amz-Signature/i.test(html))throw Error('Unexpected asset')
+if(sprites.size!==8||/https?:\/\/|<script src=|file:\/\/|sediment:|X-Amz-Signature/i.test(html))throw Error('Unexpected asset')
 mkdirSync(here('../传到iPad/'),{recursive:true})
-writeFileSync(here('../传到iPad/魔法拼音书-6.6.4.3-三十音试玩版.html'),html)
+writeFileSync(here('../传到iPad/魔法拼音书-6.6.4.4-三十八音试玩版.html'),html)
 console.log('Offline,',sprites.size,'images,',Buffer.byteLength(html),'bytes')
 if(process.argv.includes('--pages')){
   const web=html.replace('<head>','<head>\n<meta name="island-home" content="../">')

@@ -13,10 +13,23 @@ window.mountBookWrite = function mountBookWrite(root,api){
     ['竖',`M${x} 121V186`,`M${x+27} 122V183m-9 -12l9 12 9 -12`,'往下描'],
     ['点',`M${x} 79h.1`,`M${x+38} 53l-23 17m2 -12l-2 12 14 1`,'轻轻点一下']
   ]
-  const u=[
-    ['竖右弯','M222 121V159C222 199 273 189 290 169',
-      'M197 121V159Q197 190 218 200M204 201L218 200L215 185','往下写，再往右弯'],
-    ['竖','M290 121V186','M317 122V183M308 171L317 183L326 171','往下描']
+  const o=x=>[
+    ['圆圈',`M${x-21} 127c-23 16 -17 59 21 59c46 0 46 -65 0 -65q-12 0 -21 6`,
+      `M${x-51} 117q-27 40 5 73m-15 -1l15 1 1 -15`,'向左下绕，回到起点']
+  ]
+  const e=x=>[
+    ['横折左半圆',`M${x-34} 153h68c0 -40 -52 -42 -65 -13c-14 36 26 61 61 36`,
+      `M${x-26} 93h71m-11 -10l11 10 -11 10M${x-58} 137q-11 36 17 59m-15 0h15l-1 -15`,'向右写横，接着往左绕']
+  ]
+  const u=x=>[
+    ['竖右弯',`M${x-34} 121v38c0 40 51 30 68 10`,
+      `M${x-59} 121v38q0 31 21 41m-14 1l14 -1 -3 -15`,'往下写，再往右弯'],
+    ['竖',`M${x+34} 121V186`,`M${x+61} 122V183m-9 -12l9 12 9 -12`,'往下描']
+  ]
+  const v=x=>[
+    ...u(x),
+    ['左点',`M${x-23} 79h.1`,`M${x-61} 53l23 17m-2 -12l2 12 -14 1`,'点左边'],
+    ['右点',`M${x+23} 79h.1`,`M${x+61} 53l-23 17m2 -12l-2 12 14 1`,'点右边']
   ]
   // Letters that differ only in stem height or placement share the same arc.
   // Start and finish 10 units inside the middle band to allow for pen width.
@@ -54,23 +67,19 @@ window.mountBookWrite = function mountBookWrite(root,api){
   ]
   const pair=(letter,first)=>['先写<b>'+letter+'</b><br>再写<b>h</b>',[first,down(267),arch(267)]]
   const {id,glyph}=api
+  const r=x=>[
+    stem(x),
+    ['右上弯',`M${x} 154q12 -38 54 -32`,`M${x-13} 102q35 -26 72 -7m-14 4l14 -4 -5 -14`,'从竖上向右上弯']
+  ]
+  const blend=(left,right)=>['先写<b>'+glyph[0]+'</b><br>再写<b>'+glyph[1]+'</b>',[...left,...right]]
+
   const [message,strokes]={
     a:['先写<b>左半圆</b><br>再写<b>竖右弯</b>',a(284)],
-    o:['从<b>左上方</b>起笔<br>一笔<b>绕一圈</b>',[
-      ['圆圈','M235 127C212 143 218 186 256 186C302 186 302 121 256 121Q244 121 235 127',
-        'M205 117Q178 157 210 190M195 189L210 190L211 175','向左下绕，回到起点']
-    ]],
-    e:['先<b>向右</b>写横<br>再<b>向左</b>绕',[
-      ['横折左半圆','M222 153H290C290 113 238 111 225 140C211 176 251 201 286 176',
-        'M230 93H301M290 83L301 93L290 103M198 137Q187 173 215 196M200 196L215 196L214 181','向右写横，接着往左绕']
-    ]],
+    o:['从<b>左上方</b>起笔<br>一笔<b>绕一圈</b>',o(256)],
+    e:['先<b>向右</b>写横<br>再<b>向左</b>绕',e(256)],
     i:['先写<b>竖</b><br>再写<b>点</b>',i(256)],
-    u:['先写<b>竖右弯</b><br>再写<b>竖</b>',u],
-    v:['先写<b>u</b><br>再点<b>两点</b>',[
-      ...u,
-      ['左点','M233 79h.1','M195 53L218 70M216 58L218 70L204 71','点左边'],
-      ['右点','M279 79h.1','M317 53L294 70M296 58L294 70L308 71','点右边']
-    ]],
+    u:['先写<b>竖右弯</b><br>再写<b>竖</b>',u(256)],
+    v:['先写<b>u</b><br>再点<b>两点</b>',v(256)],
     b:['先写<b>竖</b><br>再写<b>右半圆</b>',[down(213),rightHalf]],
     p:['竖伸进<b>下格</b><br>再写<b>右半圆</b>',[stem(213,121,250),rightHalf]],
     m:['先写<b>竖</b><br>再写<b>两个门洞</b>',[stem(189),arch(189),arch(256)]],
@@ -100,10 +109,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     zh:pair('z',zig(152)),
     ch:pair('c',leftHalf(222)),
     sh:pair('s',snake(216)),
-    r:['先写<b>竖</b><br>再向<b>右上</b>弯',[
-      stem(231),
-      ['右上弯','M231 154Q243 116 285 122','M218 102Q253 76 290 95M276 99L290 95L285 81','从竖上向右上弯']
-    ]],
+    r:['先写<b>竖</b><br>再向<b>右上</b>弯',r(231)],
     z:['<b>横、斜、横</b><br>一笔<b>写完</b>',[zig(223)]],
     c:['从<b>右上</b>起笔<br>写个<b>左半圆</b>',[leftHalf(293)]],
     s:['先向<b>左</b>弯<br>再向<b>右</b>弯',[snake(285)]],
@@ -112,7 +118,15 @@ window.mountBookWrite = function mountBookWrite(root,api){
       ['左斜','M289 121L223 251','M317 130L256 250M253 235L256 250L270 243','斜着往左下写']
     ]],
     w:['两个<b>小尖角</b><br>都是<b>先下再上</b>',[vee(190),vee(256)]],
-    ai:['先写<b>ɑ</b><br>再写<b>i</b>',[...a(253),...i(323)]]
+    ai:blend(a(253),i(323)),
+    ei:blend(e(228),i(318)),
+    ui:blend(u(228),i(318)),
+    ao:blend(a(228),o(331)),
+    ou:blend(o(196),u(316)),
+    iu:blend(i(194),u(284)),
+    ie:blend(i(194),e(284)),
+    ve:blend(v(196),e(320)),
+    er:blend(e(202),r(292))
   }[id]
   const step=(stroke,i)=>`
     <button type="button" class="step" data-example="${i}" aria-label="看第${i+1}笔，${stroke[0]}">
@@ -123,7 +137,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
         ${strokes.map((s,k)=>`<path d="${s[1]}" stroke="${k===i?'#f95129':k<i?'#233f66':'#c9d9df'}" stroke-width="19"/>`).join('')}
         <path d="${stroke[2]}" stroke="#fd8020" stroke-width="9"/>
       </svg>
-      <span class="stepName">${stroke[0]}</span>
+      <span class="stepName">${id==='ve'&&i===4?'横左弯':stroke[0]}</span>
     </button>`
   const playIcon='<svg width="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7Q7 0 14 4L34 16Q40 20 34 24L14 36Q7 40 7 33Z" fill="#fff"/></svg>'
   root.innerHTML=`
@@ -175,6 +189,10 @@ window.mountBookWrite = function mountBookWrite(root,api){
     const samples=Array.from({length:last+1},(_,j)=>guide.getPointAtLength(j*length/last))
     return {guide,length,last,samples,dot:length<1,ink:svg.querySelectorAll('.traced')[i],arrow:svg.querySelectorAll('.direction')[i]}
   })
+  // The ü in üe sits to the left of the grid's center. Measure the two
+  // dots on the actual guide so the points cannot be tapped out of order.
+  const dots=lines.filter(line=>line.dot)
+  const dotCenter=dots.length===2?(dots[0].samples[0].x+dots[1].samples[0].x)/2:null
   const notes=[],distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
   let stroke=0,progress=0,free=false,signed=false,frame=0,pointer=null,previous=null
   function paint(line,amount){
@@ -199,7 +217,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     if(current){
       mark(current.samples[progress])
       const start='<span class="green">绿点</span>'
-      const dotHint=id==='v'?strokes[stroke][3]+'的'+start:'轻轻点一下'+start
+      const dotHint=dotCenter!==null?strokes[stroke][3]+'的'+start:'轻轻点一下'+start
       note.innerHTML=progress?'从'+start+'接着描':current.dot?dotHint:'从'+start+'开始，'+strokes[stroke][3]
     }else note.textContent='写好啦！'
   }
@@ -347,8 +365,8 @@ window.mountBookWrite = function mountBookWrite(root,api){
       if(!line)return
       // Keep the vertical tolerance for little fingers, but don't accept the
       // same tap between the two dots of ü twice.
-      const center=256
-      const wrongSide=id==='v'&&line.dot&&(stroke===2?p.x>=center-3:p.x<=center+3)
+      const wrongSide=dotCenter!==null&&line.dot&&
+        (line===dots[0]?p.x>=dotCenter-3:p.x<=dotCenter+3)
       if(wrongSide||distance(line.samples[progress],p)>32){
         if(progress&&distance(line.samples[0],p)<29){progress=0;showTrace()}
         else{
