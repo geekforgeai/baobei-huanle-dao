@@ -17,8 +17,22 @@ for(const [folder,prefix] of sites){
     pages.set(prefix+path,path&&preview?preview:readFileSync(new URL('../'+folder+'/'+path+'index.html',import.meta.url)))
   }
 }
+// Verify the export losslessly, and serve only the art referenced by this book.
+const images=new Map()
+if(!preview){
+  const restored=pages.get('/pinyin-book/').toString('utf8').replace(
+    /url\("\/pinyin-book\/(art-[a-f0-9]{16}\.(webp|png))"\)/g,(_,name,ext)=>{
+      const data=readFileSync(new URL('../dist/pinyin-book/'+name,import.meta.url))
+      images.set('/pinyin-book/'+name,{data,ext})
+      return 'url("data:image/'+ext+';base64,'+data.toString('base64')+'")'
+    })
+  assert.equal(images.size,8)
+  assert.ok(restored===pages.get('/baobei-huanle-dao/pinyin-book/').toString('utf8'),'Makers book differs from Pages')
+}
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname
+  const art=images.get(path)
+  if(art)return res.writeHead(200,{'Content-Type':'image/'+art.ext}).end(art.data)
   const data=pages.get(path.replace(/index\.html$/,''))
   if(!data)return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(data)
@@ -35,6 +49,7 @@ try{
       const errors=[]
       page.setDefaultTimeout(9000)
       page.on('pageerror',e=>errors.push(e.message))
+      page.on('response',res=>{if(res.status()>=400)errors.push('HTTP '+res.status()+' '+res.url().slice(0,120))})
       await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.href==='https://games.zjxlink.cn/catalog.json'||url.href===origin+prefix+'games/catalog.json'){
