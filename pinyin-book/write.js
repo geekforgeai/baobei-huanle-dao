@@ -153,7 +153,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     <section class="sheet right practice">
       ${api.header('描一描')}
       <div class="pad place">
-        <svg viewBox="0 0 513 307" role="img" aria-label="${glyph} 四线三格">
+        <svg viewBox="0 0 513 307" preserveAspectRatio="none" role="img" aria-label="${glyph} 四线三格">
           <path d="M20 26H493M20 281H493" stroke="#74b7e7" stroke-width="3.6" stroke-linecap="round"/>
           <path d="M20 111H493M20 196H493" stroke="#72b7e7" stroke-width="3.2" stroke-linecap="round"/>
           <path d="M256 27V281" stroke="#c5dae8" stroke-width="2" stroke-dasharray="5 7"/>
@@ -162,6 +162,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
             ${strokes.map((s,i)=>`<path data-stroke="${i}" d="${s[1]}" stroke="#fa8e19" stroke-width="5" stroke-dasharray="7 10"/>
               <path class="direction" d="${s[2]}" stroke-width="5"/>`).join('')}
             ${strokes.map(s=>`<path class="traced" d="${s[1]}" stroke="#ee4c29" stroke-width="19"/>`).join('')}
+            <g class="traceLines" stroke="#ee4c29" stroke-width="16"></g>
             <circle class="writePoint" r="15" fill="#16c27c" stroke="white" stroke-width="4"/>
           </g>
           <g class="freeLines" fill="none" stroke="#1466b3" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"></g>
@@ -182,7 +183,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
   const find=s=>root.querySelector(s)
   const pad=find('.pad'),svg=find('.pad svg'),point=find('.writePoint'),pen=find('.pad .pencil')
   const note=find('.traceNote'),demo=find('#writeDemo'),reset=find('#writeReset'),mode=find('#writeMode')
-  const freeLines=find('.freeLines'),undo=find('#writeUndo'),finish=find('#writeFinish')
+  const traceLines=find('.traceLines'),freeLines=find('.freeLines'),undo=find('#writeUndo'),finish=find('#writeFinish')
   const examples=[...root.querySelectorAll('[data-example]')]
   const lines=[...svg.querySelectorAll('[data-stroke]')].map((guide,i)=>{
     const length=guide.getTotalLength(),last=Math.ceil(length/2.5)
@@ -194,7 +195,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
   const dots=lines.filter(line=>line.dot)
   const dotCenter=dots.length===2?(dots[0].samples[0].x+dots[1].samples[0].x)/2:null
   const notes=[],distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-  let stroke=0,progress=0,free=false,signed=false,frame=0,pointer=null,previous=null
+  let stroke=0,progress=0,free=false,signed=false,frame=0,pointer=null,ink=null
   function paint(line,amount){
     line.ink.style.display=amount>0?'':'none'
     line.ink.setAttribute('stroke-dasharray',line.length*amount+' '+(line.length+1))
@@ -208,7 +209,8 @@ window.mountBookWrite = function mountBookWrite(root,api){
   function showTrace(){
     const current=lines[stroke]
     lines.forEach((line,i)=>{
-      paint(line,i<stroke?1:i>stroke?0:progress/line.last)
+      // The ideal path belongs to the demo. The child's ink stays under the finger.
+      line.ink.style.display='none'
       line.arrow.style.display=i<stroke||((strokes.length>2||id==='j')&&i>stroke)?'none':''
       line.arrow.setAttribute('stroke',i===stroke?'#11b971':'#f9a338')
     })
@@ -233,6 +235,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     Object.assign(pad.dataset,{mode:free?'free':'trace',demo:'false',stroke,progress,done:free?signed:stroke===lines.length})
     find('.practice .head').textContent=free?'自己写':'描一描'
     find('.copyLines').style.display=free?'none':''
+    traceLines.style.display=free?'none':''
     freeLines.style.display=free?'':'none'
     undo.hidden=finish.hidden=!free
     reset.lastElementChild.textContent=free?'清空':'重描'
@@ -256,6 +259,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     if(wasRunning&&only===undefined){refresh();return}
     pad.dataset.demo='true'
     find('.copyLines').style.display=''
+    traceLines.style.display='none'
     freeLines.style.display='none'
     point.style.display='none'
     demo.textContent='停止示范'
@@ -296,6 +300,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
   function release(){
     const active=pointer
     pointer=null
+    ink=null
     if(active!==null&&svg.hasPointerCapture(active))svg.releasePointerCapture(active)
   }
   function celebrate(){
@@ -311,43 +316,67 @@ window.mountBookWrite = function mountBookWrite(root,api){
     if(stroke===lines.length)celebrate()
     else api.pop()
   }
-  function local(e){
-    const p=svg.createSVGPoint()
-    p.x=e.clientX
-    p.y=e.clientY
-    return p.matrixTransform(svg.getScreenCTM().inverse())
-  }
-  // Search locally, in order, to prevent skipping the middle of a loop.
-  function trace(p){
-    const line=lines[stroke]
-    let best=progress,dist=distance(line.samples[best],p)
-    for(let i=progress+1;i<=Math.min(line.last,progress+17);i++){
-      const d=distance(line.samples[i],p)
-      if(d<dist){best=i;dist=d}
+  // Both coordinates are in viewport CSS pixels. Measure the inner SVG, not
+  // the bordered pad, so page zoom and rotation do not require saved offsets.
+  function local(e,rect=svg.getBoundingClientRect()){
+    const box=svg.viewBox.baseVal
+    return {
+      x:box.x+(e.clientX-rect.left)*box.width/rect.width,
+      y:box.y+(e.clientY-rect.top)*box.height/rect.height
     }
-    if(dist>24||best===progress)return
-    progress=best
-    if(progress>=line.last*.82&&line.length*(1-progress/line.last)<15){next();return}
-    mark(line.samples[progress])
-    paint(line,progress/line.last)
-    pad.dataset.progress=String(progress)
   }
-  function startFree(p){
+  function beginInk(p){
     const path=document.createElementNS(svg.namespaceURI,'path')
     const d='M'+p.x+' '+p.y+'l.1 0'
     path.setAttribute('d',d)
-    freeLines.appendChild(path)
-    notes.push({path,d,length:0})
-    signed=false
-    pad.dataset.done='false'
-    showFree()
+    ink={path,d,length:0,last:p}
+    if(free){
+      freeLines.appendChild(path)
+      notes.push(ink)
+      signed=false
+      pad.dataset.done='false'
+      showFree()
+    }else{
+      path.dataset.index=stroke
+      traceLines.appendChild(path)
+      point.style.display='none'
+    }
   }
-  function drawFree(p){
-    const mark=notes.at(-1),jump=distance(previous,p)
-    if(jump<1.5)return
-    mark.length+=jump
-    mark.d+='L'+p.x.toFixed(1)+' '+p.y.toFixed(1)
-    mark.path.setAttribute('d',mark.d)
+  function extendInk(p,end){
+    // Compare to the last point actually painted. Slow pen samples can each
+    // be much smaller than a pixel, and must accumulate instead of disappearing.
+    const jump=distance(ink.last,p)
+    if(jump<(end ? .01 : .6))return
+    ink.length+=jump
+    ink.last=p
+    ink.d+='L'+p.x.toFixed(1)+' '+p.y.toFixed(1)
+    ink.path.setAttribute('d',ink.d)
+  }
+  // Search locally, in order, to prevent skipping the middle of a loop.
+  function draw(p,end=false){
+    if(free){extendInk(p,end);return}
+    const line=lines[stroke]
+    let best=progress,dist=distance(line.samples[best],p)
+    // After leaving the guide, return to the green point before searching
+    // forward. Otherwise a re-entry far ahead could skip part of a stroke.
+    const limit=ink||dist<=24?Math.min(line.last,progress+17):progress
+    for(let i=progress+1;i<=limit;i++){
+      const d=distance(line.samples[i],p)
+      if(d<dist){best=i;dist=d}
+    }
+    if(dist<=24){
+      if(ink)extendInk(p,end)
+      else beginInk(p)
+      progress=best
+      pad.dataset.progress=String(progress)
+    }else if(ink){
+      // Break the line on a detour instead of connecting across the grid.
+      ink=null
+      mark(line.samples[progress])
+      point.style.display=''
+    }
+    // Wait for lift-off so the last part of a correct stroke is inked too.
+    if(end&&progress>=line.last*.82&&line.length*(1-progress/line.last)<15)next()
   }
   // Keep a fast pen stroke from becoming a browser fling that swallows
   // the next tap on a control or on the dot of i.
@@ -359,8 +388,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
     e.preventDefault()
     if(frame){stopDemo();refresh()}
     const p=local(e)
-    if(free)startFree(p)
-    else{
+    if(!free){
       const line=lines[stroke]
       if(!line)return
       // Keep the vertical tolerance for little fingers, but don't accept the
@@ -368,37 +396,33 @@ window.mountBookWrite = function mountBookWrite(root,api){
       const wrongSide=dotCenter!==null&&line.dot&&
         (line===dots[0]?p.x>=dotCenter-3:p.x<=dotCenter+3)
       if(wrongSide||distance(line.samples[progress],p)>32){
-        if(progress&&distance(line.samples[0],p)<29){progress=0;showTrace()}
+        if(progress&&distance(line.samples[0],p)<29){
+          progress=0
+          traceLines.querySelectorAll('[data-index="'+stroke+'"]').forEach(path=>path.remove())
+        }
         else{
           note.innerHTML='先找<span class="green">绿点</span>哦！'
           api.speak('traceDot')
           return
         }
       }
-      if(line.dot){next();return}
       pen.hidden=true
       note.textContent='跟着箭头慢慢描'
     }
+    beginInk(p)
+    if(!free&&lines[stroke].dot){next();return}
     pointer=e.pointerId
-    previous=p
     svg.setPointerCapture(pointer)
   }
   svg.onpointermove=e=>{
     if(e.pointerId!==pointer)return
+    const rect=svg.getBoundingClientRect()
     const coalesced=e.getCoalescedEvents?.()
-    for(const event of coalesced?.length?coalesced:[e]){
-      if(pointer!==e.pointerId)break
-      const p=local(event)
-      if(free)drawFree(p)
-      else trace(p)
-      previous=p
-    }
+    for(const event of coalesced?.length?coalesced:[e])draw(local(event,rect))
   }
   svg.onpointerup=e=>{
     if(e.pointerId!==pointer)return
-    const p=local(e)
-    if(free)drawFree(p)
-    else trace(p)
+    draw(local(e),true)
     if(pointer!==null){release();refresh()}
   }
   svg.onpointercancel=svg.onlostpointercapture=e=>{
@@ -413,7 +437,7 @@ window.mountBookWrite = function mountBookWrite(root,api){
   reset.onclick=()=>{
     release();stopDemo()
     if(free){notes.length=0;freeLines.replaceChildren();signed=false}
-    else{stroke=0;progress=0}
+    else{stroke=0;progress=0;traceLines.replaceChildren()}
     refresh()
     api.pop()
   }

@@ -54,10 +54,11 @@ try{
   // Recalculate the screen coordinates after resizing. A dot needs a tap.
   const points=i=>el(stroke).nth(i).evaluate(path=>{
     const length=path.getTotalLength(),steps=length<1?0:Math.ceil(length/9)
-    const transform=path.getScreenCTM()
+    const paper=path.ownerSVGElement
+    const box=paper.getBoundingClientRect(),view=paper.viewBox.baseVal
     return Array.from({length:steps+1},(_,j)=>{
-      const p=path.getPointAtLength(length*j/(steps||1)).matrixTransform(transform)
-      return [p.x,p.y]
+      const p=path.getPointAtLength(length*j/(steps||1))
+      return [box.left+box.width*p.x/view.width,box.top+box.height*p.y/view.height]
     })
   })
   // Chromium exposes native continuous touch injection. WebKit uses mouse
@@ -162,9 +163,12 @@ try{
       await draw(next)
     }
     await el(pad+'[data-done="true"]').waitFor()
+    assert.equal(await el(pad+' .traceLines path').evaluateAll(paths=>
+      new Set(paths.map(p=>p.dataset.index)).size),n,id+' keeps ink for every stroke')
     await score(++earned)
     await tap('#writeReset')
     assert.equal(await el(pad).getAttribute('data-stroke'),'0')
+    assert.equal(await el(pad+' .traceLines path').count(),0)
     if(['b','i','m','iu','ve'].includes(id)){
       const lines=await Promise.all(Array.from({length:n},(_,index)=>points(index)))
       await tap('#writeMode')

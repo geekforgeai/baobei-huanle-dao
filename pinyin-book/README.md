@@ -61,13 +61,16 @@
 
 ```powershell
 node pinyin-book/bundle.mjs
+node pinyin-book/ink-check.mjs
 node pinyin-book/check.mjs
 node pinyin-book/audio-check.mjs
 ```
 
 输出在 `传到iPad/魔法拼音书-6.6.4.4-三十八音试玩版.html`。有 FFmpeg 时打包器会尝试压缩插图，否则嵌入原 PNG。读音已内嵌，使用时无需联网。
 
-测试使用 `playwright-core` 和本机 Chrome。运行 `check.mjs` 前可将环境变量 `CHANNEL` 设为 `webkit` 复查布局、指针交互、旋转和存档，需要有对应的 Playwright WebKit。连续触摸注入和实际音频解码测试使用 Chrome。可以设置环境变量 `ONLY_UNITS=ei,ui,ao,ou,iu,ie,ve,er` 限定本次新课，`ve` 是 üe 的内部标识。完整音频索引仍会检查。
+「描一描」的红线和「自己写」的蓝线都按实际落点绘制。描红时，字帖用于判断笔顺和进度。偏离太远时会暂停落墨，从绿点附近接着描即可。`ink-check.mjs` 检查两种写法在横竖屏与缩放下的落笔、移动和抬笔，另测慢写和单点。
+
+测试使用 `playwright-core` 和本机 Chrome。运行 `ink-check.mjs` 或 `check.mjs` 前可将环境变量 `CHANNEL` 设为 `webkit` 复查布局、指针交互、旋转和存档，需要有对应的 Playwright WebKit。连续触摸注入和实际音频解码测试使用 Chrome。可以设置环境变量 `ONLY_UNITS=ei,ui,ao,ou,iu,ie,ve,er` 限定本次新课，`ve` 是 üe 的内部标识。完整音频索引仍会检查。
 
 打包后运行 `node pinyin-book/online-check.mjs --preview` 可在本机用原有的两套大厅测试新版入口，不会写入发布目录。正式发布时，在大厅仓库根目录执行 `node bundle.mjs --pages` 会更新 `docs/index.html` 和 `docs/pinyin-book/index.html`，再执行 `node build-makers.mjs` 和 `node pinyin-book/online-check.mjs` 可验证腾讯云与 GitHub Pages 的两套相对路径。腾讯云 Makers 从相同网页中单独导出 8 张拼音书原图和 1 张游戏背景图，配音仍保留在网页内。测试会把原图嵌回页面，验证与 GitHub Pages 的单文件内容一致。在线版目录的左上角返回大厅，“怎么玩”在设置里。下载版的左上角仍直接打开玩法说明。
 

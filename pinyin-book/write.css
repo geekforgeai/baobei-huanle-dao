@@ -1,6 +1,6 @@
 #write .pad>svg{display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #write .pad .pencil{pointer-events:none}
-#write .freeLines{clip-path:inset(3px round 22px)}
+#write .freeLines,#write .traceLines{clip-path:inset(3px round 22px);pointer-events:none}
 #write .step{font:inherit;color:inherit;cursor:pointer;min-width:0;padding:0 3px 5px}
 #write .step .stepName{font-size:25px;-webkit-text-stroke:.018em}
 #write .steps[data-count="1"] .step{max-width:318px}
@@ -21,6 +21,6 @@
 #write .pad[data-mode="free"]~.padActions .spr,
 #write .pad[data-mode="free"]~.padActions svg{display:none}
 #write .pad[data-done="true"][data-demo="false"]~.traceNote{color:#078053}
-#write .pad[data-done="true"][data-demo="false"] .traced{stroke:#0dab66}
+#write .pad[data-done="true"][data-demo="false"] .traceLines{stroke:#0dab66}
 #write .pad[data-demo="true"]>svg{cursor:pointer}
 #write .step svg{overflow:hidden}
